@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>케이크토퍼 마진</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <style>
   :root {
@@ -736,6 +737,88 @@
   }
   .extra-remove:active { background: var(--fill); }
 
+  .sync-card {
+    background: var(--card);
+    border-radius: var(--radius-card);
+    padding: 18px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .sync-status {
+    font-size: 13px;
+    color: var(--quiet);
+    line-height: 1.4;
+  }
+  .sync-status.ok { color: var(--key); font-weight: 600; }
+  .sync-status.err { color: var(--danger); }
+  .sync-form {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .sync-inputs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  @media (max-width: 520px) {
+    .sync-inputs { grid-template-columns: 1fr; }
+  }
+  .sync-inputs input {
+    min-height: 46px;
+    padding: 0 14px;
+    border: 0;
+    border-radius: var(--radius-ctrl);
+    background: var(--fill);
+    color: var(--text);
+    font: inherit;
+    font-size: 14px;
+    outline: none;
+    width: 100%;
+  }
+  .sync-inputs input:focus { box-shadow: 0 0 0 2px var(--key); }
+  .sync-btns {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .sync-btns .btn {
+    min-height: 44px;
+    font-size: 14px;
+  }
+  .sync-msg {
+    font-size: 13px;
+    color: var(--quiet);
+    min-height: 18px;
+  }
+  .sync-msg.err { color: var(--danger); }
+  .sync-msg.ok { color: var(--key); font-weight: 600; }
+  .sync-out {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .sync-user {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text);
+    word-break: break-all;
+  }
+  .sync-out-btns {
+    display: flex;
+    gap: 8px;
+  }
+  .sync-out-btns .add-inline {
+    margin-top: 0;
+    width: auto;
+    padding: 0 14px;
+    min-height: 40px;
+    font-size: 13px;
+  }
+
   .backup-actions {
     display: grid;
     grid-template-columns: 1fr 1fr;
@@ -887,6 +970,34 @@
       </button>
     </section>
   </div>
+
+  <section class="sync-card" id="secSync" aria-label="자동 동기화">
+    <div class="sec-head">
+      <h2 class="sec-title">자동 동기화</h2>
+    </div>
+    <p class="sync-status" id="syncStatus">로그인하면 PC·태블릿·폰에서 기록이 자동으로 똑같이 맞춰져요.</p>
+
+    <div class="sync-form" id="syncLoggedOut">
+      <div class="sync-inputs">
+        <input type="email" id="syncEmail" placeholder="이메일" autocomplete="email">
+        <input type="password" id="syncPassword" placeholder="비밀번호 (6자 이상)" autocomplete="current-password">
+      </div>
+      <div class="sync-btns">
+        <button type="button" class="btn btn-primary" id="btnSyncSignIn">로그인</button>
+        <button type="button" class="add-inline" id="btnSyncSignUp" style="margin-top:0">처음 가입</button>
+      </div>
+    </div>
+
+    <div class="sync-out" id="syncLoggedIn" hidden>
+      <span class="sync-user" id="syncUserEmail"></span>
+      <div class="sync-out-btns">
+        <button type="button" class="add-inline" id="btnSyncNow">지금 동기화</button>
+        <button type="button" class="add-inline" id="btnSyncSignOut">로그아웃</button>
+      </div>
+    </div>
+
+    <div class="sync-msg" id="syncMsg" aria-live="polite"></div>
+  </section>
 
   <section class="section-card" id="secBackup" aria-label="기록 보관">
     <div class="sec-head">
@@ -1590,7 +1701,7 @@
       extras: draftExtras.map((e) => ({ ...e })),
       order
     };
-    localStorage.setItem(PRODUCT_PREFIX + id, JSON.stringify(record));
+    putRecord(PRODUCT_PREFIX + id, JSON.stringify(record));
     closeProductSheet();
     render();
     showToast(isEdit ? "수정했어요" : "제품을 추가했어요");
@@ -1603,7 +1714,7 @@
       $("pDelete").textContent = "정말 삭제";
       return;
     }
-    localStorage.removeItem(PRODUCT_PREFIX + editingProductId);
+    delRecord(PRODUCT_PREFIX + editingProductId);
     closeProductSheet();
     render();
     showToast("삭제했어요");
@@ -1706,8 +1817,8 @@
     const existing = editingId ? loadItems().find((x) => x.id === editingId) : null;
     const order = existing ? existing.order : Date.now();
     const record = { id, section, vendor, name, qty, price, perSheet, order };
-    localStorage.setItem(ITEM_PREFIX + id, JSON.stringify(record));
-    if (SEED_ITEMS.some((s) => s.id === id)) localStorage.removeItem(DEL_PREFIX + id);
+    putRecord(ITEM_PREFIX + id, JSON.stringify(record));
+    if (SEED_ITEMS.some((s) => s.id === id)) delRecord(DEL_PREFIX + id);
     activeTab = section;
     sessionStorage.setItem("activeTab", activeTab);
     closeSheet();
@@ -1722,8 +1833,8 @@
       $("btnDelete").textContent = "정말 삭제";
       return;
     }
-    localStorage.removeItem(ITEM_PREFIX + editingId);
-    if (SEED_ITEMS.some((s) => s.id === editingId)) localStorage.setItem(DEL_PREFIX + editingId, "1");
+    delRecord(ITEM_PREFIX + editingId);
+    if (SEED_ITEMS.some((s) => s.id === editingId)) putRecord(DEL_PREFIX + editingId, "1");
     closeSheet();
     render();
     showToast("삭제했어요");
@@ -1827,7 +1938,7 @@
         let n = 0;
         Object.keys(data || {}).forEach((k) => {
           if (k.startsWith(ITEM_PREFIX) || k.startsWith(DEL_PREFIX) || k.startsWith(PRODUCT_PREFIX)) {
-            localStorage.setItem(k, String(data[k]));
+            putRecord(k, String(data[k]));
             n++;
           }
         });
@@ -1841,7 +1952,207 @@
     reader.readAsText(file);
   });
 
+  // ----- Supabase 자동 동기화 -----
+  const SUPABASE_URL = "https://dolqrnyduqfscufasvqv.supabase.co";
+  const SUPABASE_KEY = "sb_publishable_b_MLo5ALTlsnxhRgHmxFGQ_Gh_3l4XK";
+  const sb = window.supabase ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY) : null;
+  let syncUser = null;
+  let syncBusy = false;
+
+  function isRecordKey(k) {
+    return Boolean(k && (k.startsWith(ITEM_PREFIX) || k.startsWith(DEL_PREFIX) || k.startsWith(PRODUCT_PREFIX)));
+  }
+
+  function setSyncMsg(text, kind) {
+    const el = $("syncMsg");
+    if (!el) return;
+    el.textContent = text || "";
+    el.className = "sync-msg" + (kind ? " " + kind : "");
+  }
+
+  function renderSyncUI() {
+    const st = $("syncStatus");
+    if (!sb) {
+      st.textContent = "지금은 인터넷 연결이 안 돼 이 기기에만 저장돼요.";
+      st.className = "sync-status";
+      $("syncLoggedOut").hidden = true;
+      $("syncLoggedIn").hidden = true;
+      return;
+    }
+    if (syncUser) {
+      st.textContent = "자동 동기화 켜짐 · 바꾼 내용이 바로 저장돼요.";
+      st.className = "sync-status ok";
+      $("syncLoggedOut").hidden = true;
+      $("syncLoggedIn").hidden = false;
+      $("syncUserEmail").textContent = syncUser.email || "로그인됨";
+    } else {
+      st.textContent = "로그인하면 PC·태블릿·폰에서 기록이 자동으로 똑같이 맞춰져요.";
+      st.className = "sync-status";
+      $("syncLoggedOut").hidden = false;
+      $("syncLoggedIn").hidden = true;
+    }
+  }
+
+  async function pushOne(key, value) {
+    if (!sb || !syncUser) return;
+    const { error } = await sb.from("margin_records").upsert({
+      user_id: syncUser.id,
+      record_key: key,
+      value: String(value),
+      updated_at: new Date().toISOString()
+    }, { onConflict: "user_id,record_key" });
+    if (error) setSyncMsg("동기화 저장 실패: " + error.message, "err");
+  }
+
+  async function removeOne(key) {
+    if (!sb || !syncUser) return;
+    const { error } = await sb.from("margin_records")
+      .delete()
+      .eq("user_id", syncUser.id)
+      .eq("record_key", key);
+    if (error) setSyncMsg("동기화 삭제 실패: " + error.message, "err");
+  }
+
+  function putRecord(key, value) {
+    localStorage.setItem(key, String(value));
+    if (syncUser) pushOne(key, value);
+  }
+
+  function delRecord(key) {
+    localStorage.removeItem(key);
+    if (syncUser) removeOne(key);
+  }
+
+  async function pullAll(pushLocalIfEmpty) {
+    if (!sb || !syncUser || syncBusy) return;
+    syncBusy = true;
+    try {
+      const { data, error } = await sb
+        .from("margin_records")
+        .select("record_key, value")
+        .eq("user_id", syncUser.id);
+      if (error) {
+        setSyncMsg("불러오기 실패: " + error.message, "err");
+        return;
+      }
+      if (data && data.length > 0) {
+        const remoteKeys = new Set();
+        for (const row of data) {
+          if (!isRecordKey(row.record_key)) continue;
+          remoteKeys.add(row.record_key);
+          localStorage.setItem(row.record_key, String(row.value));
+        }
+        const toRemove = [];
+        for (let i = 0; i < localStorage.length; i++) {
+          const k = localStorage.key(i);
+          if (isRecordKey(k) && !remoteKeys.has(k)) toRemove.push(k);
+        }
+        toRemove.forEach((k) => localStorage.removeItem(k));
+        render();
+        setSyncMsg(`${data.length}개 기록 동기화 완료`, "ok");
+      } else if (pushLocalIfEmpty) {
+        const rows = [];
+        for (let i = 0; i < localStorage.length; i++) {
+          const k = localStorage.key(i);
+          if (isRecordKey(k)) {
+            rows.push({
+              user_id: syncUser.id,
+              record_key: k,
+              value: String(localStorage.getItem(k)),
+              updated_at: new Date().toISOString()
+            });
+          }
+        }
+        if (rows.length > 0) {
+          const { error: upErr } = await sb.from("margin_records")
+            .upsert(rows, { onConflict: "user_id,record_key" });
+          if (upErr) setSyncMsg("올리기 실패: " + upErr.message, "err");
+          else setSyncMsg(`이 기기 기록 ${rows.length}개를 클라우드에 올렸어요`, "ok");
+        } else {
+          setSyncMsg("연결 완료 · 재료를 추가하면 자동 저장돼요", "ok");
+        }
+      } else {
+        setSyncMsg("동기화됨 (저장된 기록 없음)", "ok");
+      }
+    } finally {
+      syncBusy = false;
+    }
+  }
+
+  $("btnSyncSignIn").addEventListener("click", async () => {
+    if (!sb) return;
+    const email = $("syncEmail").value.trim();
+    const password = $("syncPassword").value;
+    if (!email || !password) {
+      setSyncMsg("이메일과 비밀번호를 입력해 주세요.", "err");
+      return;
+    }
+    setSyncMsg("로그인 중...", "");
+    const { data, error } = await sb.auth.signInWithPassword({ email, password });
+    if (error) {
+      setSyncMsg("로그인 실패: 이메일·비밀번호를 확인해 주세요.", "err");
+      return;
+    }
+    syncUser = data.user;
+    $("syncPassword").value = "";
+    renderSyncUI();
+    await pullAll(true);
+  });
+
+  $("btnSyncSignUp").addEventListener("click", async () => {
+    if (!sb) return;
+    const email = $("syncEmail").value.trim();
+    const password = $("syncPassword").value;
+    if (!email || password.length < 6) {
+      setSyncMsg("이메일과 6자 이상 비밀번호를 입력해 주세요.", "err");
+      return;
+    }
+    setSyncMsg("가입 중...", "");
+    const { data, error } = await sb.auth.signUp({ email, password });
+    if (error) {
+      setSyncMsg("가입 실패: " + error.message, "err");
+      return;
+    }
+    if (data.session) {
+      syncUser = data.user;
+      $("syncPassword").value = "";
+      renderSyncUI();
+      await pullAll(true);
+    } else {
+      setSyncMsg("가입 메일을 보냈어요! 이메일에서 확인 링크를 누른 뒤 로그인해 주세요.", "ok");
+    }
+  });
+
+  $("btnSyncSignOut").addEventListener("click", async () => {
+    if (!sb) return;
+    await sb.auth.signOut();
+    syncUser = null;
+    renderSyncUI();
+    setSyncMsg("로그아웃했어요.", "");
+  });
+
+  $("btnSyncNow").addEventListener("click", async () => {
+    setSyncMsg("동기화 중...", "");
+    await pullAll(false);
+  });
+
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible" && syncUser) {
+      pullAll(false);
+    }
+  });
+
+  async function initSync() {
+    renderSyncUI();
+    if (!sb) return;
+    const { data } = await sb.auth.getSession();
+    syncUser = data && data.session ? data.session.user : null;
+    renderSyncUI();
+    if (syncUser) await pullAll(true);
+  }
+
   render();
+  initSync();
 })();
 </script>
 </body>
