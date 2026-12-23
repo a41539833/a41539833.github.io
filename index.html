@@ -737,6 +737,29 @@
   }
   .extra-remove:active { background: var(--fill); }
 
+  .site-nav {
+    display: flex;
+    gap: 8px;
+    padding: 0;
+  }
+  .site-nav a {
+    flex: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    border-radius: var(--radius-ctrl);
+    background: var(--fill);
+    color: var(--quiet);
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 700;
+  }
+  .site-nav a.on {
+    background: var(--text);
+    color: var(--card);
+  }
+
   .sync-card {
     background: var(--card);
     border-radius: var(--radius-card);
@@ -885,6 +908,7 @@
   <symbol id="glyph-pencil" viewBox="0 0 24 24"><path d="M4 20l4.2-1 10.4-10.4a2 2 0 0 0 0-2.8l-.4-.4a2 2 0 0 0-2.8 0L5 15.8 4 20z"/><path d="M13.5 6.5l4 4"/></symbol>
 </svg>
 <div class="wrap">
+  <nav class="site-nav" aria-label="페이지 이동"><a href="index.html" class="on">마진</a><a href="sales.html">판매 노트</a></nav>
   <header class="top">
     <h1>케이크토퍼 마진</h1>
   </header>
