@@ -76,18 +76,35 @@ h1{font-family:Jua,'Pretendard',sans-serif;font-size:30px;margin:2px 0 0;letter-
 .sbar > div{height:100%}
 .sbar .c{background:var(--kraft)}
 .sbar .s{background:var(--accent)}
+.sbar .r{background:#9b4d42}
+.vsGrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:4px;margin-bottom:12px}
+.vsBox{padding:11px 12px;border-radius:12px;background:rgba(176,128,79,.08);border:1px solid rgba(176,128,79,.22)}
+.vsBox.ret{background:rgba(155,77,66,.07);border-color:rgba(155,77,66,.22)}
+.vsLabel{font-size:11px;color:var(--muted);margin-bottom:3px;display:flex;align-items:center;gap:5px}
+.vsVal{font-family:Jua,'Pretendard',sans-serif;font-size:19px;color:var(--ink);font-variant-numeric:tabular-nums}
+.vsBox.ret .vsVal{color:#9b4d42}
+.vsSub{font-size:11px;color:var(--muted);margin-top:2px;font-variant-numeric:tabular-nums}
+.vsNet{display:flex;align-items:center;justify-content:space-between;font-size:12px;color:var(--muted);margin-top:10px;padding-top:9px;border-top:1px dashed var(--line);font-variant-numeric:tabular-nums}
+.vsNet b{font-size:13px;color:var(--ink)}
 .legendRow{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;color:var(--muted);margin-top:9px}
 .legendRow i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:4px}
 .srow{margin-top:13px}
 .srowTop{display:flex;justify-content:space-between;gap:10px;font-size:13px;margin-bottom:5px}
 .srowTop span:first-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .srowPct{color:var(--muted);font-size:12px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.srowMeta{display:flex;justify-content:space-between;gap:8px;font-size:11px;color:var(--muted);margin-bottom:5px;font-variant-numeric:tabular-nums}
+.srowMeta .rtxt{color:#9b4d42}
 .srowBar{height:8px;border-radius:999px;background:var(--line);overflow:hidden}
+.srowBar + .srowBar{margin-top:4px;height:6px}
 .srowBar span{display:block;height:100%;background:var(--kraft);border-radius:999px}
+.srowBar.ret span{background:#9b4d42}
 .empty.small{padding:8px 0 2px;text-align:left;font-size:14px}
 
 .chart{display:flex;align-items:flex-end;gap:7px;height:158px;margin-top:6px}
-.bar{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%}
+.bar{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;cursor:pointer;padding:2px 0;border-radius:8px;transition:transform .12s ease}
+.bar:active{transform:scale(.96)}
+.bar.selected .stack{outline:2px solid var(--accent);outline-offset:2px}
+.bar.selected .m{color:var(--accent);font-weight:700}
 .bar .v{font-size:9px;color:var(--muted);height:12px;line-height:1;margin-bottom:3px;white-space:nowrap}
 .bar .stack{width:100%;display:flex;flex-direction:column;justify-content:flex-end;border-radius:5px 5px 2px 2px;overflow:hidden;min-height:2px}
 .bar .seg-static{background:var(--kraft);opacity:.42;flex:none}
@@ -133,6 +150,43 @@ h1{font-family:Jua,'Pretendard',sans-serif;font-size:30px;margin:2px 0 0;letter-
 .amt{font-size:13px;font-variant-numeric:tabular-nums;white-space:nowrap}
 .del{border:0;background:transparent;color:var(--muted);font-size:11px;padding:7px 8px;border-radius:9px;cursor:pointer}
 .del.confirm{background:var(--accent);color:#fff}
+.recActions{display:flex;align-items:center;gap:2px;flex-shrink:0}
+.editBtn{border:0;background:transparent;color:var(--kraft);font-size:11px;padding:7px 8px;border-radius:9px;cursor:pointer}
+.editRow{display:flex;align-items:center;gap:6px;margin-top:6px;flex-wrap:wrap}
+.editRow input{flex:1;min-width:140px;padding:8px 10px;border-radius:9px;border:1px solid var(--kraft);background:transparent;color:var(--ink);font-size:13px;font-family:inherit}
+.editSave,.editCancel{border:0;padding:8px 10px;border-radius:9px;font-size:12px;font-family:inherit;cursor:pointer}
+.editSave{background:var(--ink);color:var(--card)}
+.editCancel{background:var(--line);color:var(--ink)}
+.costGrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px}
+.costField{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--muted)}
+.costField input{width:100%;padding:9px 10px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--ink);font-size:14px;font-family:inherit;text-align:right;font-variant-numeric:tabular-nums}
+.costFoot{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px;font-size:12px;color:var(--muted)}
+.costFoot b{color:var(--ink);font-variant-numeric:tabular-nums}
+.subCh{display:flex;gap:6px;margin-top:8px}
+.subSeg{flex:1;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--muted);font-size:12px;font-family:inherit;cursor:pointer;font-weight:500}
+.subSeg.active{background:rgba(43,108,176,.1);border-color:rgba(43,108,176,.45);color:var(--ink);font-weight:700}
+.subCh.ret .subSeg.active{background:rgba(201,79,63,.1);border-color:rgba(201,79,63,.45);color:var(--ink)}
+.subSplitGrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.subSplitBox{border:1px solid var(--line);border-radius:12px;padding:10px 11px;background:rgba(43,108,176,.03);cursor:pointer;text-align:left;font-family:inherit;transition:border-color .15s,box-shadow .15s,transform .12s}
+.subSplitBox:active{transform:scale(.98)}
+.subSplitBox.selected{border-color:var(--accent);box-shadow:0 0 0 2px rgba(201,79,63,.16)}
+.subSplitBox.norm{background:rgba(139,109,75,.04)}
+.subSplitBox.smart{background:rgba(31,122,83,.04);grid-column:1 / -1}
+.shareHeadRow{display:flex;align-items:center;justify-content:space-between;margin-top:10px}
+.shareFilterLabel{font-size:12px;font-weight:700;color:var(--ink)}
+.collapseBtn{border:1px solid var(--line);background:transparent;color:var(--muted);font-size:11px;font-family:inherit;padding:5px 10px;border-radius:999px;cursor:pointer}
+.collapseBtn:active{background:rgba(0,0,0,.05)}
+.subSplitTitle{font-size:11px;font-weight:700;color:var(--muted);margin-bottom:4px;display:flex;align-items:center;gap:5px}
+.subSplitSale{font-size:14px;font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums}
+.subSplitSub{font-size:11px;color:var(--muted);margin-top:2px;font-variant-numeric:tabular-nums}
+.subSplitRet{font-size:11px;color:#c94f3f;margin-top:3px;font-variant-numeric:tabular-nums}
+.syncForm{display:flex;flex-direction:column;gap:8px;margin-top:6px}
+.syncForm input{width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--ink);font-size:14px;font-family:inherit}
+.syncRow{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:8px}
+.syncMsg{margin-top:8px;font-size:12px;color:var(--muted)}
+.syncMsg.ok{color:#1f7a53}
+.syncMsg.err{color:var(--accent)}
+.syncOut[hidden],.syncForm[hidden]{display:none!important}
 .empty{font-family:Gaegu,'Pretendard',cursive;font-size:15px;color:var(--muted);text-align:center;padding:18px 6px}
 
 footer{font-size:12px;color:var(--muted);text-align:center;line-height:1.75;margin-top:18px}
@@ -148,68 +202,13 @@ footer a{color:var(--accent);text-decoration:underline;text-underline-offset:2px
   .chart{height:190px}
 }
 
-  .site-nav {
-    display: flex;
-    gap: 8px;
-    margin: 0 0 12px;
-  }
-  .site-nav a {
-    flex: 1;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    min-height: 44px;
-    border-radius: 14px;
-    background: var(--fill, #f2f2f7);
-    color: var(--muted, #6b7280);
-    text-decoration: none;
-    font-size: 14px;
-    font-weight: 700;
-  }
-  .site-nav a.on {
-    background: var(--text, #111827);
-    color: var(--surface, #ffffff);
-  }
-  .sync-box {
-    background: var(--surface, #ffffff);
-    border-radius: 18px;
-    padding: 16px;
-    margin: 14px 0 0;
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-    box-shadow: 0 1px 3px rgba(0,0,0,0.05);
-  }
-  .sync-title { font-size: 15px; font-weight: 700; margin: 0; }
-  .sync-status { font-size: 13px; color: var(--muted, #6b7280); margin: 0; line-height: 1.4; }
-  .sync-status.ok { color: #059669; font-weight: 600; }
-  .sync-status.err { color: #dc2626; }
-  .sync-inputs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-  @media (max-width: 520px) { .sync-inputs { grid-template-columns: 1fr; } }
-  .sync-inputs input {
-    min-height: 44px; padding: 0 12px; border: 0; border-radius: 12px;
-    background: var(--fill, #f2f2f7); color: var(--text, #111827); font: inherit; font-size: 14px;
-  }
-  .sync-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-  .sync-btn {
-    min-height: 44px; border: 0; border-radius: 12px; font: inherit; font-size: 14px; font-weight: 700;
-    background: var(--fill, #f2f2f7); color: var(--text, #111827); cursor: pointer;
-  }
-  .sync-btn.pri { background: var(--text, #111827); color: var(--surface, #ffffff); }
-  .sync-out[hidden], .sync-form[hidden] { display: none; }
-  .sync-out { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
-  .sync-user { font-size: 14px; font-weight: 600; word-break: break-all; }
-  .sync-out-btns { display: flex; gap: 8px; }
-  .sync-out-btns .sync-btn { min-height: 40px; padding: 0 14px; font-size: 13px; }
-  .sync-msg { font-size: 13px; color: var(--muted, #6b7280); min-height: 18px; }
-  .sync-msg.ok { color: #059669; font-weight: 600; }
-  .sync-msg.err { color: #dc2626; }
 
 </style>
 </head>
 <body>
+<nav class="site-nav" aria-label="페이지 이동"><a href="index.html">마진</a><a href="sales.html" class="on">판매 노트</a></nav>
+
 <main class="wrap">
-  <nav class="site-nav" aria-label="페이지 이동"><a href="index.html">마진</a><a href="sales.html" class="on">판매 노트</a></nav>
   <header>
     <div class="brand">종이와감성 · 아짱이네</div>
     <h1>판매 노트</h1>
@@ -255,19 +254,70 @@ footer a{color:var(--accent);text-decoration:underline;text-underline-offset:2px
     </div>
   </section>
 
-  <section class="card">
-    <div class="cardTitle">이번 달 구성 <small>상품별 매출 비중</small></div>
-    <div class="sbar" id="channelBar"></div>
-    <div class="legendRow" id="shareLegend"></div>
-    <div class="srows" id="shareRows"></div>
-    <div class="empty small" id="shareEmpty">판매를 기록하면 채널·상품 비중이 보여요.</div>
+  <section class="card costCard">
+    <div class="cardTitle">로켓그로스 비용 <small id="costMonthLabel">이번 달</small></div>
+    <div class="costGrid">
+      <label class="costField">풀필먼트 서비스 비용 (원)<input id="costFulfill" type="number" inputmode="numeric" step="10" min="0" placeholder="0"></label>
+      <label class="costField">보관비 (원)<input id="costStorage" type="number" inputmode="numeric" step="10" min="0" placeholder="0"></label>
+    </div>
+    <div class="costFoot">
+      <span>이번 달 비용 합계 <b id="costTotal">0원</b></span>
+      <button class="feeSaveBtn" id="saveCosts" type="button">비용 저장</button>
+    </div>
   </section>
 
   <section class="card chartCard">
-    <div class="cardTitle">월별 매출 <small>최근 흐름</small></div>
+    <div class="cardTitle">월별 매출 <small>막대를 눌러 월 선택</small></div>
     <div class="chart" id="chart"></div>
     <div class="legend"><i style="background:var(--kraft);opacity:.42"></i>쿠팡 정산 합계(4~11월) &nbsp; <i style="background:var(--accent)"></i>여기 적은 기록</div>
-    <div class="legend">4~11월 막대는 쿠팡 정산 기준이에요. 그 달 판매를 따로 적으면 위에 더해져요.</div>
+    <div class="legend">월 막대를 누르면 아래 판매 내역과 로켓그로스 비용이 그 달로 바뀌어요.</div>
+  </section>
+
+  <section class="card">
+    <div class="cardTitle" id="shareTitle">이번 달 판매 내역 <small>판매 vs 반품 비교</small></div>
+    <div class="vsGrid" id="vsGrid">
+      <div class="vsBox">
+        <div class="vsLabel"><span class="dot coupang"></span>판매</div>
+        <div class="vsVal" id="vsSaleAmt">0원</div>
+        <div class="vsSub" id="vsSaleSub">0건 · 0개</div>
+      </div>
+      <div class="vsBox ret">
+        <div class="vsLabel"><span class="dot ret"></span>반품</div>
+        <div class="vsVal" id="vsRetAmt">0원</div>
+        <div class="vsSub" id="vsRetSub">0건 · 0개</div>
+      </div>
+    </div>
+    <div class="subSplitGrid" id="subSplitGrid">
+      <button type="button" class="subSplitBox" id="boxFilterRg" data-filter="rg">
+        <div class="subSplitTitle"><span class="dot coupang"></span>쿠팡 · 로켓그로스</div>
+        <div class="subSplitSale" id="rgSaleAmt">0원</div>
+        <div class="subSplitSub" id="rgSaleSub">판매 0건 · 0개</div>
+        <div class="subSplitRet" id="rgRetSub">반품 0건 · 0원</div>
+      </button>
+      <button type="button" class="subSplitBox norm" id="boxFilterNm" data-filter="normal">
+        <div class="subSplitTitle"><span class="dot" style="background:var(--kraft)"></span>쿠팡 · 일반 주문</div>
+        <div class="subSplitSale" id="nmSaleAmt">0원</div>
+        <div class="subSplitSub" id="nmSaleSub">판매 0건 · 0개</div>
+        <div class="subSplitRet" id="nmRetSub">반품 0건 · 0원</div>
+      </button>
+      <button type="button" class="subSplitBox smart" id="boxFilterSm" data-filter="smart">
+        <div class="subSplitTitle"><span class="dot smart"></span>스마트스토어</div>
+        <div class="subSplitSale" id="smSaleAmt">0원</div>
+        <div class="subSplitSub" id="smSaleSub">판매 0건 · 0개</div>
+        <div class="subSplitRet" id="smRetSub">반품 0건 · 0원</div>
+      </button>
+    </div>
+    <div class="shareHeadRow">
+      <span class="shareFilterLabel" id="shareFilterLabel">전체 내역 (칸을 눌러 채널별 필터)</span>
+      <button type="button" class="collapseBtn" id="shareToggleBtn">내역 접기 ▾</button>
+    </div>
+    <div id="shareDetailWrap">
+    <div class="sbar" id="channelBar"></div>
+    <div class="legendRow" id="shareLegend"></div>
+    <div class="vsNet" id="vsNetRow"><span>반품 뺀 순매출 (반품률 0%)</span><b id="vsNetAmt">0원</b></div>
+    <div class="srows" id="shareRows"></div>
+    <div class="empty small" id="shareEmpty">선택한 달의 판매·반품 기록이 없어요.</div>
+    </div>
   </section>
 
   <section class="card entry">
@@ -275,6 +325,10 @@ footer a{color:var(--accent);text-decoration:underline;text-underline-offset:2px
     <div class="channels">
       <button class="seg active" data-channel="coupang" type="button">쿠팡</button>
       <button class="seg" data-channel="smart" type="button">스마트스토어</button>
+    </div>
+    <div class="subCh" id="coupangSubRow">
+      <button class="subSeg active" data-sub="rg" type="button">로켓그로스</button>
+      <button class="subSeg" data-sub="normal" type="button">일반 주문</button>
     </div>
 
     <div class="fieldLabel">상품</div>
@@ -301,6 +355,10 @@ footer a{color:var(--accent);text-decoration:underline;text-underline-offset:2px
     <div class="channels">
       <button class="seg ret-seg active" data-rchannel="coupang" type="button">쿠팡</button>
       <button class="seg ret-seg" data-rchannel="smart" type="button">스마트스토어</button>
+    </div>
+    <div class="subCh ret" id="retCoupangSubRow">
+      <button class="subSeg active" data-rsub="rg" type="button">로켓그로스</button>
+      <button class="subSeg" data-rsub="normal" type="button">일반 주문</button>
     </div>
     <div class="fieldLabel">상품</div>
     <div class="chips" id="returnChips"></div>
@@ -335,9 +393,11 @@ footer a{color:var(--accent);text-decoration:underline;text-underline-offset:2px
   </section>
 
   <footer class="wide">
-    쿠팡윙과 스마트스토어는 제가 직접 볼 수 없어서<br>
-    판매가 생길 때 알려 주시면 제가 여기에 기록해 둘게요.<br><br>
-    
+    부탁하실 때마다 서브폰 쿠팡 윙을 읽기 전용으로 확인해<br>
+    판매·재고 변동을 여기에 정리해 드려요.<br>
+    스마트스토어는 2단계 인증 때문에 캡처로 보내 주시면 같이 기록해 둘게요.<br><br>
+    <a href="prompt:판매 노트에 이번 달 판매 기록을 정리해 줘">이번 달 기록 정리 부탁하기</a><br><br>
+    <a href="index.html">마진 계산기로 이동</a>
   </footer>
 </main>
 
@@ -367,8 +427,18 @@ footer a{color:var(--accent);text-decoration:underline;text-underline-offset:2px
     rchannel:'coupang',
     rdraft:{coupang:'', smart:''},
     rdraftUnit:{coupang:6900, smart:6500},
-    rqty:1, runit:6900, rreason:''
+    rqty:1, runit:6900, rreason:'',
+    sub:'rg', rsub:'rg',
+    selectedMonth:'',
+    channelFilter:'',
+    shareCollapsed:false
   };
+
+  function chBadgeText(rec){
+    if (rec.ch === 'smart') return CH_LABEL.smart;
+    if (rec.sub === 'normal') return '쿠팡 · 일반';
+    return '쿠팡 · 로켓그로스';
+  }
 
   function won(n){ return Number(n||0).toLocaleString('ko-KR') + '원'; }
   function pad(n){ return (n<10?'0':'') + n; }
@@ -452,6 +522,31 @@ footer a{color:var(--accent);text-decoration:underline;text-underline-offset:2px
     document.getElementById('feeSmPct').value = sm.set && sm.pct ? sm.pct : '';
   }
 
+  function loadMonthCost(mk){
+    try {
+      var raw = localStorage.getItem('cost:' + mk);
+      if (!raw) return {fulfill:0, storage:0};
+      var obj = JSON.parse(raw);
+      return {fulfill:Number(obj.fulfill)||0, storage:Number(obj.storage)||0};
+    } catch(e){
+      return {fulfill:0, storage:0};
+    }
+  }
+
+  function activeMonth(){
+    if (!state.selectedMonth) state.selectedMonth = isoLocal(new Date()).slice(0,7);
+    return state.selectedMonth;
+  }
+
+  function renderCostInputs(){
+    var mk = activeMonth();
+    var c = loadMonthCost(mk);
+    document.getElementById('costMonthLabel').textContent = Number(mk.slice(5)) + '월';
+    document.getElementById('costFulfill').value = c.fulfill ? c.fulfill : '';
+    document.getElementById('costStorage').value = c.storage ? c.storage : '';
+    document.getElementById('costTotal').textContent = won(c.fulfill + c.storage);
+  }
+
   function renderSummary(sales, returns){
     var now = new Date();
     var mk = isoLocal(now).slice(0,7);
@@ -470,7 +565,9 @@ footer a{color:var(--accent);text-decoration:underline;text-underline-offset:2px
     var cpFee = sumBy(cpRows, function(s){ return calcFee('coupang', s.amt); });
     var smFee = sumBy(smRows, function(s){ return calcFee('smart', s.amt); });
     var logiSum = sumBy(rows, function(s){ return Number(s.logi) || 0; });
-    var net = rev - cpFee - smFee - logiSum - retAmt;
+    var mc = loadMonthCost(mk);
+    var rgCost = mc.fulfill + mc.storage;
+    var net = rev - cpFee - smFee - logiSum - rgCost - retAmt;
 
     document.getElementById('monthRevenue').textContent = won(rev);
     var sub;
@@ -487,7 +584,14 @@ footer a{color:var(--accent);text-decoration:underline;text-underline-offset:2px
     document.getElementById('mSmart').textContent = won(sm);
     document.getElementById('mReturn').textContent = retAmt ? ('-' + won(retAmt)) : '0원';
     document.getElementById('monthNet').textContent = won(net);
-    document.getElementById('monthNetSub').textContent = '쿠팡 수수료 ' + won(cpFee) + (logiSum ? ' · 물류비 ' + won(logiSum) : '') + ' · 네이버 수수료 ' + won(smFee) + ' · 반품 ' + retCnt + '건';
+    var costParts = [];
+    costParts.push('쿠팡 수수료 ' + won(cpFee));
+    if (mc.fulfill) costParts.push('풀필먼트 ' + won(mc.fulfill));
+    if (mc.storage) costParts.push('보관비 ' + won(mc.storage));
+    if (logiSum) costParts.push('물류비 ' + won(logiSum));
+    costParts.push('네이버 수수료 ' + won(smFee));
+    costParts.push('반품 ' + retCnt + '건');
+    document.getElementById('monthNetSub').textContent = costParts.join(' · ');
     document.getElementById('cpFeeSum').textContent = '이번 달 ' + won(cpFee);
     document.getElementById('smFeeSum').textContent = '이번 달 ' + won(smFee);
     document.getElementById('retSummary').textContent = '이번 달 ' + retCnt + '건 · ' + won(retAmt);
@@ -532,11 +636,19 @@ footer a{color:var(--accent);text-decoration:underline;text-underline-offset:2px
     var max = 1;
     data.forEach(function(d){ if (d.total > max) max = d.total; });
 
+    var curMk = activeMonth();
     var chart = document.getElementById('chart');
     chart.innerHTML = '';
     data.forEach(function(d){
       var bar = document.createElement('div');
-      bar.className = 'bar';
+      bar.className = 'bar' + (d.mk === curMk ? ' selected' : '');
+      bar.setAttribute('role', 'button');
+      bar.setAttribute('tabindex', '0');
+      bar.setAttribute('aria-label', Number(d.mk.slice(5)) + '월 선택');
+      bar.addEventListener('click', function(){
+        state.selectedMonth = d.mk;
+        renderAll();
+      });
 
       var v = document.createElement('div');
       v.className = 'v';
@@ -575,78 +687,175 @@ footer a{color:var(--accent);text-decoration:underline;text-underline-offset:2px
     });
   }
 
-  function renderShare(sales){
-    var now = new Date();
-    var mk = isoLocal(now).slice(0,7);
+  function renderShare(sales, returns){
+    var mk = activeMonth();
+    var titleEl = document.getElementById('shareTitle');
+    if (titleEl) titleEl.innerHTML = Number(mk.slice(5)) + '월 판매 내역 <small>판매 vs 반품 비교</small>';
     var rows = sales.filter(function(s){ return monthOf(s.d) === mk; });
+    var rrows = (returns || []).filter(function(r){ return monthOf(r.d) === mk; });
     var bar = document.getElementById('channelBar');
     var legend = document.getElementById('shareLegend');
     var list = document.getElementById('shareRows');
     var emptyEl = document.getElementById('shareEmpty');
+    var netRow = document.getElementById('vsNetRow');
 
     bar.innerHTML = '';
     legend.innerHTML = '';
     list.innerHTML = '';
 
     var total = sumBy(rows, function(s){ return s.amt; });
-    if (!total){
+    var saleQty = sumBy(rows, function(s){ return s.q || 0; });
+    var retTotal = sumBy(rrows, function(r){ return r.amt; });
+    var retQty = sumBy(rrows, function(r){ return r.q || 0; });
+    var netAmt = total - retTotal;
+    var retRate = total > 0 ? Math.round(retTotal / total * 1000) / 10 : 0;
+
+    document.getElementById('vsSaleAmt').textContent = won(total);
+    document.getElementById('vsSaleSub').textContent = rows.length + '건 · ' + saleQty + '개';
+    document.getElementById('vsRetAmt').textContent = retTotal ? ('-' + won(retTotal)) : '0원';
+    document.getElementById('vsRetSub').textContent = rrows.length + '건 · ' + retQty + '개';
+    netRow.innerHTML = '<span>반품 뺀 순매출 (반품률 ' + retRate + '%)</span><b>' + won(netAmt) + '</b>';
+
+    var cpSalesAll = rows.filter(function(s){ return s.ch === 'coupang'; });
+    var cpRetsAll = rrows.filter(function(r){ return r.ch === 'coupang'; });
+    var rgSales = cpSalesAll.filter(function(s){ return s.sub !== 'normal'; });
+    var nmSales = cpSalesAll.filter(function(s){ return s.sub === 'normal'; });
+    var rgRets = cpRetsAll.filter(function(r){ return r.sub !== 'normal'; });
+    var nmRets = cpRetsAll.filter(function(r){ return r.sub === 'normal'; });
+
+    var rgSA = sumBy(rgSales, function(s){ return s.amt; });
+    var rgSQ = sumBy(rgSales, function(s){ return s.q || 0; });
+    var rgRA = sumBy(rgRets, function(r){ return r.amt; });
+    var nmSA = sumBy(nmSales, function(s){ return s.amt; });
+    var nmSQ = sumBy(nmSales, function(s){ return s.q || 0; });
+    var nmRA = sumBy(nmRets, function(r){ return r.amt; });
+
+    document.getElementById('rgSaleAmt').textContent = won(rgSA);
+    document.getElementById('rgSaleSub').textContent = '판매 ' + rgSales.length + '건 · ' + rgSQ + '개';
+    document.getElementById('rgRetSub').textContent = rgRets.length ? ('반품 ' + rgRets.length + '건 · -' + won(rgRA)) : '반품 0건 · 0원';
+    document.getElementById('nmSaleAmt').textContent = won(nmSA);
+    document.getElementById('nmSaleSub').textContent = '판매 ' + nmSales.length + '건 · ' + nmSQ + '개';
+    document.getElementById('nmRetSub').textContent = nmRets.length ? ('반품 ' + nmRets.length + '건 · -' + won(nmRA)) : '반품 0건 · 0원';
+
+    var smSalesAll = rows.filter(function(s){ return s.ch === 'smart'; });
+    var smRetsAll = rrows.filter(function(r){ return r.ch === 'smart'; });
+    var smSA = sumBy(smSalesAll, function(s){ return s.amt; });
+    var smSQ = sumBy(smSalesAll, function(s){ return s.q || 0; });
+    var smRA = sumBy(smRetsAll, function(r){ return r.amt; });
+    document.getElementById('smSaleAmt').textContent = won(smSA);
+    document.getElementById('smSaleSub').textContent = '판매 ' + smSalesAll.length + '건 · ' + smSQ + '개';
+    document.getElementById('smRetSub').textContent = smRetsAll.length ? ('반품 ' + smRetsAll.length + '건 · -' + won(smRA)) : '반품 0건 · 0원';
+
+    // Update filter selection highlight
+    var f = state.channelFilter || '';
+    document.getElementById('boxFilterRg').classList.toggle('selected', f === 'rg');
+    document.getElementById('boxFilterNm').classList.toggle('selected', f === 'normal');
+    document.getElementById('boxFilterSm').classList.toggle('selected', f === 'smart');
+    var fNames = {rg: '쿠팡 · 로켓그로스', normal: '쿠팡 · 일반 주문', smart: '스마트스토어'};
+    var flEl = document.getElementById('shareFilterLabel');
+    if (flEl) flEl.textContent = f ? (fNames[f] + ' 내역 (다시 누르면 전체)') : '전체 내역 (칸을 눌러 채널별 보기)';
+
+    var wrapEl = document.getElementById('shareDetailWrap');
+    var tgBtn = document.getElementById('shareToggleBtn');
+    if (wrapEl) wrapEl.style.display = state.shareCollapsed ? 'none' : 'block';
+    if (tgBtn) tgBtn.textContent = state.shareCollapsed ? '내역 펼치기 ▸' : '내역 접기 ▾';
+
+    // Apply selected channel filter to detail rows, bar, legend, netRow
+    var fRows = rows, fRrows = rrows;
+    if (f === 'rg'){ fRows = rgSales; fRrows = rgRets; }
+    else if (f === 'normal'){ fRows = nmSales; fRrows = nmRets; }
+    else if (f === 'smart'){ fRows = smSalesAll; fRrows = smRetsAll; }
+
+    var fTotal = sumBy(fRows, function(s){ return s.amt; });
+    var fRetTotal = sumBy(fRrows, function(r){ return r.amt; });
+    var fNetAmt = fTotal - fRetTotal;
+    var fRetRate = fTotal > 0 ? Math.round(fRetTotal / fTotal * 1000) / 10 : 0;
+    netRow.innerHTML = '<span>' + (f ? fNames[f] + ' ' : '') + '반품 뺀 순매출 (반품률 ' + fRetRate + '%)</span><b>' + won(fNetAmt) + '</b>';
+
+    var denom = fTotal + fRetTotal;
+    if (!denom){
       bar.style.display = 'none';
+      emptyEl.textContent = f ? (fNames[f] + ' 판매·반품 기록이 없어요.') : '선택한 달의 판매·반품 기록이 없어요.';
       emptyEl.style.display = 'block';
       return;
     }
     bar.style.display = 'flex';
     emptyEl.style.display = 'none';
 
-    var cp = sumBy(rows.filter(function(s){ return s.ch === 'coupang'; }), function(s){ return s.amt; });
-    var sm = total - cp;
-    var cpPct = Math.round(cp / total * 1000) / 10;
-    var smPct = Math.round((100 - cpPct) * 10) / 10;
+    var salePct = Math.round(fTotal / denom * 1000) / 10;
+    var retPct = Math.round((100 - salePct) * 10) / 10;
+    var segSale = document.createElement('div');
+    segSale.className = 'c';
+    segSale.style.width = salePct + '%';
+    var segRet = document.createElement('div');
+    segRet.className = 'r';
+    segRet.style.width = retPct + '%';
+    bar.appendChild(segSale);
+    bar.appendChild(segRet);
 
-    var segC = document.createElement('div');
-    segC.className = 'c';
-    segC.style.width = cpPct + '%';
-    var segS = document.createElement('div');
-    segS.className = 's';
-    segS.style.width = smPct + '%';
-    bar.appendChild(segC);
-    bar.appendChild(segS);
-
-    legend.innerHTML = '<span><i class="dot coupang"></i>쿠팡 ' + cpPct + '% · ' + won(cp) + '</span>' +
-                       '<span><i class="dot smart"></i>스마트스토어 ' + smPct + '% · ' + won(sm) + '</span>';
+    legend.innerHTML = '<span><i class="dot coupang"></i>판매 ' + salePct + '% (' + fRows.length + '건)</span>' +
+                       '<span><i class="dot ret"></i>반품 ' + retPct + '% (' + fRrows.length + '건)</span>';
 
     var groups = {};
-    rows.forEach(function(s){
+    fRows.forEach(function(s){
       var k = productOf(s);
-      if (!groups[k]) groups[k] = {amt: 0, q: 0};
-      groups[k].amt += s.amt;
-      groups[k].q += s.q || 0;
+      if (!groups[k]) groups[k] = {saleAmt: 0, saleQ: 0, retAmt: 0, retQ: 0};
+      groups[k].saleAmt += s.amt;
+      groups[k].saleQ += s.q || 0;
     });
-    var arr = Object.keys(groups).map(function(k){ return {name: k, amt: groups[k].amt, q: groups[k].q}; });
-    arr.sort(function(a,b){ return b.amt - a.amt; });
+    fRrows.forEach(function(r){
+      var k = productOf(r);
+      if (!groups[k]) groups[k] = {saleAmt: 0, saleQ: 0, retAmt: 0, retQ: 0};
+      groups[k].retAmt += r.amt;
+      groups[k].retQ += r.q || 0;
+    });
+    var arr = Object.keys(groups).map(function(k){
+      return {name: k, saleAmt: groups[k].saleAmt, saleQ: groups[k].saleQ, retAmt: groups[k].retAmt, retQ: groups[k].retQ};
+    });
+    arr.sort(function(a,b){ return (b.saleAmt + b.retAmt) - (a.saleAmt + a.retAmt); });
+
+    var maxAmt = 1;
+    arr.forEach(function(g){
+      if (g.saleAmt > maxAmt) maxAmt = g.saleAmt;
+      if (g.retAmt > maxAmt) maxAmt = g.retAmt;
+    });
 
     arr.forEach(function(g){
-      var pct = Math.round(g.amt / total * 1000) / 10;
       var row = document.createElement('div');
       row.className = 'srow';
 
       var top = document.createElement('div');
       top.className = 'srowTop';
       var nm = document.createElement('span');
-      nm.textContent = g.name + (g.q ? ' · ' + g.q + '개' : '');
+      nm.textContent = g.name;
       var pc = document.createElement('span');
       pc.className = 'srowPct';
-      pc.textContent = pct + '% · ' + won(g.amt);
+      pc.textContent = '순 ' + won(g.saleAmt - g.retAmt);
       top.appendChild(nm);
       top.appendChild(pc);
 
-      var track = document.createElement('div');
-      track.className = 'srowBar';
-      var fill = document.createElement('span');
-      fill.style.width = Math.max(pct, 2) + '%';
-      track.appendChild(fill);
+      var meta = document.createElement('div');
+      meta.className = 'srowMeta';
+      meta.innerHTML = '<span>판매 ' + g.saleQ + '개 · ' + won(g.saleAmt) + '</span>' +
+                       '<span class="' + (g.retQ ? 'rtxt' : '') + '">반품 ' + g.retQ + '개' + (g.retAmt ? ' · -' + won(g.retAmt) : '') + '</span>';
+
+      var trackS = document.createElement('div');
+      trackS.className = 'srowBar';
+      var fillS = document.createElement('span');
+      fillS.style.width = (g.saleAmt ? Math.max(Math.round(g.saleAmt / maxAmt * 100), 3) : 0) + '%';
+      trackS.appendChild(fillS);
 
       row.appendChild(top);
-      row.appendChild(track);
+      row.appendChild(meta);
+      row.appendChild(trackS);
+      if (g.retAmt > 0){
+        var trackR = document.createElement('div');
+        trackR.className = 'srowBar ret';
+        var fillR = document.createElement('span');
+        fillR.style.width = Math.max(Math.round(g.retAmt / maxAmt * 100), 3) + '%';
+        trackR.appendChild(fillR);
+        row.appendChild(trackR);
+      }
       list.appendChild(row);
     });
   }
@@ -729,7 +938,7 @@ footer a{color:var(--accent);text-decoration:underline;text-underline-offset:2px
       top.className = 'recTop';
       var badge = document.createElement('span');
       badge.className = 'badge ret';
-      badge.textContent = '반품 · ' + (CH_LABEL[r.ch] || '쿠팡');
+      badge.textContent = '반품 · ' + chBadgeText(r);
       top.appendChild(badge);
       var dparts = r.d.split('-');
       var dlabel = document.createElement('span');
@@ -756,7 +965,7 @@ footer a{color:var(--accent);text-decoration:underline;text-underline-offset:2px
       del.textContent = '삭제';
       del.addEventListener('click', function(){
         if (del.classList.contains('confirm')){
-          salesDel(r.key);
+          (window.__snSyncRemove || function(k){localStorage.removeItem(k);})(r.key);
           renderAll();
           toast('반품 기록을 지웠어요');
         } else {
@@ -769,9 +978,46 @@ footer a{color:var(--accent);text-decoration:underline;text-underline-offset:2px
         }
       });
 
+      var editBtn = document.createElement('button');
+      editBtn.className = 'editBtn';
+      editBtn.type = 'button';
+      editBtn.textContent = '수정';
+      editBtn.addEventListener('click', function(){
+        if (main.querySelector('.editRow')) return;
+        var er = document.createElement('div');
+        er.className = 'editRow';
+        var inp = document.createElement('input');
+        inp.type = 'text';
+        inp.maxLength = 60;
+        inp.value = r.p || '';
+        inp.placeholder = '상품 제목';
+        var sv = document.createElement('button');
+        sv.type = 'button'; sv.className = 'editSave'; sv.textContent = '저장';
+        var cn = document.createElement('button');
+        cn.type = 'button'; cn.className = 'editCancel'; cn.textContent = '취소';
+        sv.addEventListener('click', function(){
+          var np = inp.value.trim();
+          if (!np){ toast('상품 이름을 적어 주세요'); return; }
+          var copy = Object.assign({}, r, {p: np});
+          delete copy.key;
+          (window.__snSyncSave || function(k,v){localStorage.setItem(k,v);})(r.key, JSON.stringify(copy));
+          renderAll();
+          toast('제목을 수정했어요');
+        });
+        cn.addEventListener('click', function(){ er.remove(); });
+        er.appendChild(inp); er.appendChild(sv); er.appendChild(cn);
+        main.appendChild(er);
+        inp.focus();
+      });
+
+      var acts = document.createElement('div');
+      acts.className = 'recActions';
+      acts.appendChild(editBtn);
+      acts.appendChild(del);
+
       row.appendChild(main);
       row.appendChild(amt);
-      row.appendChild(del);
+      row.appendChild(acts);
       box.appendChild(row);
     });
   }
@@ -793,7 +1039,7 @@ footer a{color:var(--accent);text-decoration:underline;text-underline-offset:2px
       top.className = 'recTop';
       var badge = document.createElement('span');
       badge.className = 'badge ' + (s.ch === 'smart' ? 'smart' : 'coupang');
-      badge.textContent = CH_LABEL[s.ch] || '쿠팡';
+      badge.textContent = chBadgeText(s);
       top.appendChild(badge);
       var dparts = s.d.split('-');
       var dlabel = document.createElement('span');
@@ -819,7 +1065,7 @@ footer a{color:var(--accent);text-decoration:underline;text-underline-offset:2px
       del.textContent = '삭제';
       del.addEventListener('click', function(){
         if (del.classList.contains('confirm')){
-          salesDel(s.key);
+          (window.__snSyncRemove || function(k){localStorage.removeItem(k);})(s.key);
           renderAll();
           toast('지웠어요');
         } else {
@@ -832,9 +1078,46 @@ footer a{color:var(--accent);text-decoration:underline;text-underline-offset:2px
         }
       });
 
+      var editBtn = document.createElement('button');
+      editBtn.className = 'editBtn';
+      editBtn.type = 'button';
+      editBtn.textContent = '수정';
+      editBtn.addEventListener('click', function(){
+        if (main.querySelector('.editRow')) return;
+        var er = document.createElement('div');
+        er.className = 'editRow';
+        var inp = document.createElement('input');
+        inp.type = 'text';
+        inp.maxLength = 60;
+        inp.value = s.p || '';
+        inp.placeholder = '상품 제목';
+        var sv = document.createElement('button');
+        sv.type = 'button'; sv.className = 'editSave'; sv.textContent = '저장';
+        var cn = document.createElement('button');
+        cn.type = 'button'; cn.className = 'editCancel'; cn.textContent = '취소';
+        sv.addEventListener('click', function(){
+          var np = inp.value.trim();
+          if (!np){ toast('상품 이름을 적어 주세요'); return; }
+          var copy = Object.assign({}, s, {p: np});
+          delete copy.key;
+          (window.__snSyncSave || function(k,v){localStorage.setItem(k,v);})(s.key, JSON.stringify(copy));
+          renderAll();
+          toast('제목을 수정했어요');
+        });
+        cn.addEventListener('click', function(){ er.remove(); });
+        er.appendChild(inp); er.appendChild(sv); er.appendChild(cn);
+        main.appendChild(er);
+        inp.focus();
+      });
+
+      var acts = document.createElement('div');
+      acts.className = 'recActions';
+      acts.appendChild(editBtn);
+      acts.appendChild(del);
+
       row.appendChild(main);
       row.appendChild(amt);
-      row.appendChild(del);
+      row.appendChild(acts);
       box.appendChild(row);
     });
   }
@@ -843,10 +1126,11 @@ footer a{color:var(--accent);text-decoration:underline;text-underline-offset:2px
     var sales = loadSales();
     var returns = loadReturns();
     renderFeeInputs();
+    renderCostInputs();
     renderSummary(sales, returns);
     renderDelta(sales);
     renderChart(sales);
-    renderShare(sales);
+    renderShare(sales, returns);
     renderRecentChips(sales);
     renderRecords(sales);
     renderReturns(returns);
@@ -896,10 +1180,20 @@ footer a{color:var(--accent);text-decoration:underline;text-underline-offset:2px
         for (var j=0;j<segs.length;j++) segs[j].classList.remove('active');
         this.classList.add('active');
         state.channel = nextCh;
+        document.getElementById('coupangSubRow').style.display = nextCh === 'coupang' ? 'flex' : 'none';
         document.getElementById('productInput').value = state.draft[nextCh] || '';
         document.getElementById('unit').value = state.draftUnit[nextCh] || DEFAULT_UNIT[nextCh];
         renderRecentChips(loadSales());
         updateEntry();
+      });
+    }
+
+    var subSegs = document.querySelectorAll('#coupangSubRow .subSeg');
+    for (var si=0;si<subSegs.length;si++){
+      subSegs[si].addEventListener('click', function(){
+        for (var j=0;j<subSegs.length;j++) subSegs[j].classList.remove('active');
+        this.classList.add('active');
+        state.sub = this.getAttribute('data-sub');
       });
     }
 
@@ -913,10 +1207,20 @@ footer a{color:var(--accent);text-decoration:underline;text-underline-offset:2px
         for (var j=0;j<rsegs.length;j++) rsegs[j].classList.remove('active');
         this.classList.add('active');
         state.rchannel = nextCh;
+        document.getElementById('retCoupangSubRow').style.display = nextCh === 'coupang' ? 'flex' : 'none';
         document.getElementById('retProductInput').value = state.rdraft[nextCh] || '';
         document.getElementById('retUnit').value = state.rdraftUnit[nextCh] || DEFAULT_UNIT[nextCh];
         renderRecentChips(loadSales());
         updateReturnEntry();
+      });
+    }
+
+    var rsubSegs = document.querySelectorAll('#retCoupangSubRow .subSeg');
+    for (var rsi=0;rsi<rsubSegs.length;rsi++){
+      rsubSegs[rsi].addEventListener('click', function(){
+        for (var j=0;j<rsubSegs.length;j++) rsubSegs[j].classList.remove('active');
+        this.classList.add('active');
+        state.rsub = this.getAttribute('data-rsub');
       });
     }
 
@@ -939,10 +1243,19 @@ footer a{color:var(--accent);text-decoration:underline;text-underline-offset:2px
     document.getElementById('saveFees').addEventListener('click', function(){
       var cpPct = Math.max(0, Number(document.getElementById('feeCpPct').value) || 0);
       var smPct = Math.max(0, Number(document.getElementById('feeSmPct').value) || 0);
-      salesPut(FEE_KEYS.coupang, JSON.stringify({pct:cpPct, fix:0}));
-      salesPut(FEE_KEYS.smart, JSON.stringify({pct:smPct, fix:0}));
+      (window.__snSyncSave || function(k,v){localStorage.setItem(k,v);})(FEE_KEYS.coupang, JSON.stringify({pct:cpPct, fix:0}));
+      (window.__snSyncSave || function(k,v){localStorage.setItem(k,v);})(FEE_KEYS.smart, JSON.stringify({pct:smPct, fix:0}));
       renderAll();
       toast('수수료를 저장했어요');
+    });
+
+    document.getElementById('saveCosts').addEventListener('click', function(){
+      var mk = activeMonth();
+      var fulfill = Math.max(0, Math.round(Number(document.getElementById('costFulfill').value) || 0));
+      var storage = Math.max(0, Math.round(Number(document.getElementById('costStorage').value) || 0));
+      (window.__snSyncSave || function(k,v){localStorage.setItem(k,v);})('cost:' + mk, JSON.stringify({fulfill:fulfill, storage:storage}));
+      renderAll();
+      toast(Number(mk.slice(5)) + '월 로켓그로스 비용을 저장했어요');
     });
 
     document.getElementById('productInput').addEventListener('input', function(){
@@ -984,6 +1297,7 @@ footer a{color:var(--accent);text-decoration:underline;text-underline-offset:2px
       var rec = {
         d: document.getElementById('date').value || isoLocal(new Date()),
         ch: state.channel,
+        sub: state.channel === 'coupang' ? state.sub : undefined,
         p: product,
         q: state.qty,
         amt: state.qty * unit,
@@ -991,7 +1305,7 @@ footer a{color:var(--accent);text-decoration:underline;text-underline-offset:2px
         t: Date.now()
       };
       var key = PREFIX + Date.now() + '-' + Math.random().toString(36).slice(2,7);
-      salesPut(key, JSON.stringify(rec));
+      (window.__snSyncSave || function(k,v){localStorage.setItem(k,v);})(key, JSON.stringify(rec));
       document.getElementById('logiAmt').value = '';
       renderAll();
       toast('기록했어요 · ' + won(rec.amt));
@@ -1012,6 +1326,7 @@ footer a{color:var(--accent);text-decoration:underline;text-underline-offset:2px
       var rec = {
         d: document.getElementById('retDate').value || isoLocal(new Date()),
         ch: state.rchannel,
+        sub: state.rchannel === 'coupang' ? state.rsub : undefined,
         p: product,
         q: state.rqty,
         amt: state.rqty * unit,
@@ -1019,7 +1334,7 @@ footer a{color:var(--accent);text-decoration:underline;text-underline-offset:2px
         t: Date.now()
       };
       var key = RET_PREFIX + Date.now() + '-' + Math.random().toString(36).slice(2,7);
-      salesPut(key, JSON.stringify(rec));
+      (window.__snSyncSave || function(k,v){localStorage.setItem(k,v);})(key, JSON.stringify(rec));
       document.getElementById('retReasonInput').value = '';
       var rb = document.querySelectorAll('.reasonChip');
       for (var j=0;j<rb.length;j++) rb[j].classList.remove('active');
@@ -1034,6 +1349,26 @@ footer a{color:var(--accent);text-decoration:underline;text-underline-offset:2px
     updateEntry();
     updateReturnEntry();
     renderAll();
+
+    // Channel filter boxes & collapse button in N월 판매 내역
+    ['boxFilterRg', 'boxFilterNm', 'boxFilterSm'].forEach(function(id){
+      var el = document.getElementById(id);
+      if (!el) return;
+      el.addEventListener('click', function(){
+        var df = this.getAttribute('data-filter');
+        state.channelFilter = (state.channelFilter === df) ? '' : df;
+        state.shareCollapsed = false;
+        renderAll();
+      });
+    });
+    var shTg = document.getElementById('shareToggleBtn');
+    if (shTg){
+      shTg.addEventListener('click', function(){
+        state.shareCollapsed = !state.shareCollapsed;
+        renderAll();
+      });
+    }
+
   }
 
   if (document.readyState === 'loading'){
@@ -1086,7 +1421,7 @@ footer a{color:var(--accent);text-decoration:underline;text-underline-offset:2px
   var sb = window.supabase ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY) : null;
   var user = null;
   var busy = false;
-  var PREFIXES = ["sale:", "return:", "fee:"];
+  var PREFIXES = ["sale:", "return:", "fee:", "cost:"];
   function isSalesKey(k){
     return Boolean(k && PREFIXES.some(function(p){ return k.indexOf(p) === 0; }));
   }
@@ -1138,6 +1473,7 @@ footer a{color:var(--accent);text-decoration:underline;text-underline-offset:2px
     localStorage.removeItem(k);
     if (user) delOne(k);
   };
+  window.__snSyncRemove = salesDel;
   async function pullAll(pushIfEmpty){
     if (!sb || !user || busy) return;
     busy = true;

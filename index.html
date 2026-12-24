@@ -309,6 +309,26 @@
     color: var(--quiet);
   }
   .item-edit .glyph { width: 18px; height: 18px; }
+  .sec-right { display: flex; align-items: center; gap: 8px; }
+  .collapse-btn {
+    appearance: none;
+    border: 1px solid var(--line);
+    background: transparent;
+    color: var(--quiet);
+    font: inherit;
+    font-size: 11px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .collapse-btn:active { opacity: .65; }
+  .section-card.collapsed .list,
+  .section-card.collapsed .sec-hint,
+  .section-card.collapsed .add-inline,
+  .products-card.collapsed .list,
+  .products-card.collapsed .sec-hint,
+  .products-card.collapsed .add-inline { display: none !important; }
 
   .products-card {
     background: var(--card);
@@ -940,7 +960,10 @@
   <section class="products-card" id="secProducts" aria-label="제품 마진">
     <div class="sec-head">
       <h2 class="sec-title">제품 마진</h2>
-      <div class="sec-total" id="productCountLabel">0개 제품</div>
+      <div class="sec-right">
+        <div class="sec-total" id="productCountLabel">0개 제품</div>
+        <button type="button" class="collapse-btn" data-collapse="secProducts">접기 ▾</button>
+      </div>
     </div>
     <p class="sec-hint">제품을 누르면 판매가와 들어가는 재료를 고칠 수 있어요</p>
     <div class="list" id="listProducts"></div>
@@ -960,7 +983,10 @@
     <section class="section-card" id="secService">
       <div class="sec-head">
         <h2 class="sec-title">서비스 픽 마진</h2>
-        <div class="sec-total" id="totalServiceLabel">합계 0원</div>
+        <div class="sec-right">
+          <div class="sec-total" id="totalServiceLabel">합계 0원</div>
+          <button type="button" class="collapse-btn" data-collapse="secService">접기 ▾</button>
+        </div>
       </div>
       <p class="sec-hint">품목을 누르면 이름·구매처·수량·가격을 고치거나 지울 수 있어요</p>
       <div class="list" id="listService"></div>
@@ -973,7 +999,10 @@
     <section class="section-card hidden-mobile" id="secMain">
       <div class="sec-head">
         <h2 class="sec-title">메인 픽 기본 마진</h2>
-        <div class="sec-total" id="totalMainLabel">합계 0원</div>
+        <div class="sec-right">
+          <div class="sec-total" id="totalMainLabel">합계 0원</div>
+          <button type="button" class="collapse-btn" data-collapse="secMain">접기 ▾</button>
+        </div>
       </div>
       <p class="sec-hint">품목을 누르면 이름·구매처·수량·가격을 고치거나 지울 수 있어요</p>
       <div class="list" id="listMain"></div>
@@ -986,7 +1015,10 @@
     <section class="section-card hidden-mobile" id="secEtc">
       <div class="sec-head">
         <h2 class="sec-title">기타 마진</h2>
-        <div class="sec-total" id="totalEtcLabel">합계 0원</div>
+        <div class="sec-right">
+          <div class="sec-total" id="totalEtcLabel">합계 0원</div>
+          <button type="button" class="collapse-btn" data-collapse="secEtc">접기 ▾</button>
+        </div>
       </div>
       <p class="sec-hint">품목을 누르면 이름·구매처·수량·가격을 고치거나 지울 수 있어요</p>
       <div class="list" id="listEtc"></div>
@@ -2179,6 +2211,15 @@
 
   render();
   initSync();
+
+  document.querySelectorAll('.collapse-btn[data-collapse]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const target = document.getElementById(btn.getAttribute('data-collapse'));
+      if (!target) return;
+      const collapsed = target.classList.toggle('collapsed');
+      btn.textContent = collapsed ? '펼치기 ▸' : '접기 ▾';
+    });
+  });
 })();
 </script>
 </body>
