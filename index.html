@@ -563,6 +563,21 @@
     color: var(--on-key);
   }
   .chip:active { transform: scale(.96); }
+  #vendorChips {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    padding-bottom: 2px;
+  }
+  #vendorChips::-webkit-scrollbar { display: none; }
+  #vendorChips .chip {
+    flex: 0 0 auto;
+    max-width: 112px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
 
   .stepper {
     display: grid;
