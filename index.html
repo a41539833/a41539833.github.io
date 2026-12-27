@@ -563,17 +563,8 @@
     color: var(--on-key);
   }
   .chip:active { transform: scale(.96); }
-  #vendorChips {
-    flex-wrap: nowrap;
-    overflow-x: auto;
-    -webkit-overflow-scrolling: touch;
-    scrollbar-width: none;
-    padding-bottom: 2px;
-  }
-  #vendorChips::-webkit-scrollbar { display: none; }
   #vendorChips .chip {
-    flex: 0 0 auto;
-    max-width: 112px;
+    max-width: 120px;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -1794,19 +1785,24 @@
   }
 
   const DEFAULT_VENDORS = ["쿠팡", "이레화방", "두성종이", "박스몰", "노팩", "다이소"];
+  const MAX_VENDOR_CHIPS = 6;
 
-  function renderVendorChips() {
+  function renderVendorChips(currentVendor) {
     const wrap = $("vendorChips");
     if (!wrap) return;
-    const seen = new Set(DEFAULT_VENDORS);
-    const list = [...DEFAULT_VENDORS];
-    for (const item of loadItems()) {
-      const v = (item.vendor || "").trim();
-      if (v && !seen.has(v)) {
-        seen.add(v);
-        list.push(v);
-      }
-    }
+    const recent = [...loadItems()]
+      .sort((a, b) => (b.order || 0) - (a.order || 0));
+    const list = [];
+    const seen = new Set();
+    const push = (v) => {
+      const name = (v || "").trim();
+      if (!name || seen.has(name) || list.length >= MAX_VENDOR_CHIPS) return;
+      seen.add(name);
+      list.push(name);
+    };
+    push(currentVendor);
+    for (const item of recent) push(item.vendor);
+    for (const v of DEFAULT_VENDORS) push(v);
     wrap.innerHTML = "";
     for (const v of list) {
       const btn = document.createElement("button");
@@ -1851,7 +1847,7 @@
   function openSheet(item, defaultSection) {
     confirmDelete = false;
     $("sheetErr").textContent = "";
-    renderVendorChips();
+    renderVendorChips(item ? item.vendor : "");
     if (item) {
       editingId = item.id;
       $("sheetTitle").textContent = "재료 수정";
