@@ -1778,6 +1778,31 @@
     showToast("삭제했어요");
   }
 
+  const DEFAULT_VENDORS = ["쿠팡", "이레화방", "두성종이", "박스몰", "노팩", "다이소"];
+
+  function renderVendorChips() {
+    const wrap = $("vendorChips");
+    if (!wrap) return;
+    const seen = new Set(DEFAULT_VENDORS);
+    const list = [...DEFAULT_VENDORS];
+    for (const item of loadItems()) {
+      const v = (item.vendor || "").trim();
+      if (v && !seen.has(v)) {
+        seen.add(v);
+        list.push(v);
+      }
+    }
+    wrap.innerHTML = "";
+    for (const v of list) {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "chip";
+      btn.setAttribute("data-vendor", v);
+      btn.textContent = v;
+      wrap.appendChild(btn);
+    }
+  }
+
   function syncChipStates() {
     const v = $("fVendor").value.trim();
     document.querySelectorAll("#vendorChips .chip").forEach((c) => {
@@ -1811,6 +1836,7 @@
   function openSheet(item, defaultSection) {
     confirmDelete = false;
     $("sheetErr").textContent = "";
+    renderVendorChips();
     if (item) {
       editingId = item.id;
       $("sheetTitle").textContent = "재료 수정";
@@ -1898,12 +1924,12 @@
     showToast("삭제했어요");
   }
 
-  document.querySelectorAll("#vendorChips .chip").forEach((c) => {
-    c.addEventListener("click", () => {
-      const v = c.getAttribute("data-vendor");
-      $("fVendor").value = $("fVendor").value.trim() === v ? "" : v;
-      syncChipStates();
-    });
+  $("vendorChips").addEventListener("click", (e) => {
+    const c = e.target.closest(".chip");
+    if (!c) return;
+    const v = c.getAttribute("data-vendor");
+    $("fVendor").value = $("fVendor").value.trim() === v ? "" : v;
+    syncChipStates();
   });
   document.querySelectorAll("#splitChips .chip").forEach((c) => {
     c.addEventListener("click", () => {
