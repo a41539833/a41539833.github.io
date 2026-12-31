@@ -1190,6 +1190,16 @@
       </div>
     </div>
 
+    <div class="field">
+      <label for="fUseQty">1개 만들 때 사용 개수 (기본 1개)</label>
+      <div class="stepper">
+        <button type="button" class="step-btn" id="useMinus" aria-label="사용 개수 줄이기">−</button>
+        <input type="number" id="fUseQty" inputmode="decimal" min="0.1" max="100" step="1" value="1" placeholder="1">
+        <button type="button" class="step-btn" id="usePlus" aria-label="사용 개수 늘리기">+</button>
+      </div>
+      <p class="field-note">제품 하나에 이 재료를 몇 개(몇 장 분량) 쓰는지 적어요. 예: 1장당 6개 제작하는 종이를 1개 쓰면 1, 두 개 쓰면 2. 제품 마진에서 제품마다 따로 바꿀 수도 있어요.</p>
+    </div>
+
     <div class="preview-box">
       <div class="preview-line">
         <span>1개 제작 원가</span>
@@ -1314,12 +1324,21 @@
   }
 
   function makeCostOf(item) {
+    return pieceCostOf(item) * normUseQty(item);
+  }
+
+  function pieceCostOf(item) {
     return unitOf(item) / normPerSheet(item);
   }
 
-  function useQtyOf(uses, id) {
-    const v = uses && typeof uses === "object" ? Number(uses[id]) : NaN;
+  function normUseQty(item) {
+    const v = Number(item && item.useQty);
     return v > 0 ? v : 1;
+  }
+
+  function productUseOf(item, uses) {
+    const v = uses && typeof uses === "object" ? Number(uses[item.id]) : NaN;
+    return v > 0 ? v : normUseQty(item);
   }
 
   function fmtSheets(sheets) {
@@ -1355,6 +1374,7 @@
         const obj = JSON.parse(localStorage.getItem(k));
         if (obj && obj.id && !deleted.has(obj.id)) {
           obj.perSheet = normPerSheet(obj);
+          obj.useQty = normUseQty(obj);
           obj.vendor = (obj.vendor || "").trim();
           map.set(obj.id, obj);
         }
@@ -1411,7 +1431,8 @@
       for (const item of gItems) {
         const unit = unitOf(item);
         const per = normPerSheet(item);
-        const make = unit / per;
+        const make = makeCostOf(item);
+        const useQ = normUseQty(item);
 
         const btn = document.createElement("button");
         btn.type = "button";
@@ -1426,14 +1447,15 @@
         const mt = document.createElement("div");
         mt.className = "item-meta";
         const splitText = per > 1 ? ` · 1장당 ${fmtNum(per)}개` : "";
-        mt.textContent = `${fmtNum(item.qty)}개 · ${fmtNum(item.price)}원${splitText}`;
+        const useText = useQ !== 1 ? ` · ${fmtNum(useQ)}개 사용` : "";
+        mt.textContent = `${fmtNum(item.qty)}개 · ${fmtNum(item.price)}원${splitText}${useText}`;
         left.append(nm, mt);
 
         const right = document.createElement("div");
         right.className = "item-price";
         const up = document.createElement("div");
         up.className = "unit-price";
-        up.textContent = per > 1 ? `제작 ${fmtNum(make)}원` : `개당 ${fmtNum(unit)}원`;
+        up.textContent = per > 1 || useQ !== 1 ? `제작 ${fmtNum(make)}원` : `개당 ${fmtNum(unit)}원`;
         right.append(up);
         if (per > 1) {
           const hp = document.createElement("div");
@@ -1504,9 +1526,10 @@
   let draftExtras = [];
   let expandedGroups = new Set();
 
-  function draftUseOf(id) {
+  function draftUseOf(id, fallback) {
     const v = Number(draftUses.get(id));
-    return v > 0 ? v : 1;
+    if (v > 0) return v;
+    return Number(fallback) > 0 ? Number(fallback) : 1;
   }
   const GROUP_ORDER = [
     { key: "service", label: "서비스 픽 마진" },
@@ -1533,9 +1556,9 @@
     for (const id of picks) {
       const it = byId.get(id);
       if (it) {
-        const q = useQtyOf(uses, id);
+        const q = productUseOf(it, uses);
         useTotal += q;
-        mats += makeCostOf(it) * q;
+        mats += pieceCostOf(it) * q;
       }
     }
     for (const ex of extras) mats += Number(ex.cost) || 0;
@@ -1619,7 +1642,7 @@
 
     for (const g of GROUP_ORDER) {
       const gItems = items.filter((it) => (it.section || "service") === g.key);
-      const gSum = gItems.reduce((acc, it) => acc + makeCostOf(it) * draftUseOf(it.id), 0);
+      const gSum = gItems.reduce((acc, it) => acc + pieceCostOf(it) * draftUseOf(it.id, normUseQty(it)), 0);
       const pickedCount = gItems.filter((it) => draftPicks.has(it.id)).length;
       const allPicked = gItems.length > 0 && pickedCount === gItems.length;
       const partial = pickedCount > 0 && !allPicked;
@@ -1640,7 +1663,7 @@
       cb.addEventListener("change", () => {
         if (allPicked) gItems.forEach((it) => draftPicks.delete(it.id));
         else {
-          gItems.forEach((it) => { draftPicks.add(it.id); if (!(Number(draftUses.get(it.id)) > 0)) draftUses.set(it.id, 1); });
+          gItems.forEach((it) => { draftPicks.add(it.id); if (!(Number(draftUses.get(it.id)) > 0)) draftUses.set(it.id, normUseQty(it)); });
           expandedGroups.add(g.key);
         }
         renderPickList();
@@ -1682,7 +1705,7 @@
         inner.className = "pick-group-items";
         for (const it of gItems) {
           const picked = draftPicks.has(it.id);
-          const qty = draftUseOf(it.id);
+          const qty = draftUseOf(it.id, normUseQty(it));
           const sub = document.createElement("div");
           sub.className = "pick-sub";
 
@@ -1694,7 +1717,7 @@
           c.addEventListener("change", () => {
             if (c.checked) {
               draftPicks.add(it.id);
-              if (!(Number(draftUses.get(it.id)) > 0)) draftUses.set(it.id, 1);
+              if (!(Number(draftUses.get(it.id)) > 0)) draftUses.set(it.id, normUseQty(it));
             } else {
               draftPicks.delete(it.id);
             }
@@ -1709,7 +1732,7 @@
           iName.textContent = it.name;
           const iCost = document.createElement("span");
           iCost.className = "pick-cost";
-          iCost.textContent = `${fmtNum(makeCostOf(it) * qty)}원`;
+          iCost.textContent = `${fmtNum(pieceCostOf(it) * qty)}원`;
           r.append(c, bSpan, iName, iCost);
           sub.appendChild(r);
 
@@ -1727,7 +1750,7 @@
             minus.setAttribute("aria-label", `${it.name} 사용 개수 줄이기`);
             minus.textContent = "−";
             minus.addEventListener("click", () => {
-              const cur = draftUseOf(it.id);
+              const cur = draftUseOf(it.id, normUseQty(it));
               const next = Math.max(0.5, Math.round((cur - 1) * 100) / 100);
               draftUses.set(it.id, next);
               renderPickList();
@@ -1755,7 +1778,7 @@
             plus.setAttribute("aria-label", `${it.name} 사용 개수 늘리기`);
             plus.textContent = "+";
             plus.addEventListener("click", () => {
-              const cur = draftUseOf(it.id);
+              const cur = draftUseOf(it.id, normUseQty(it));
               const next = Math.min(999, Math.round((cur + (cur < 1 ? 0.5 : 1)) * 100) / 100);
               draftUses.set(it.id, next);
               renderPickList();
@@ -1815,7 +1838,10 @@
     const feeRate = parseFloat($("pFee").value) || 0;
     const byId = new Map(loadItems().map((x) => [x.id, x]));
     const uses = {};
-    draftPicks.forEach((id) => { uses[id] = draftUseOf(id); });
+    draftPicks.forEach((id) => {
+      const it = byId.get(id);
+      uses[id] = draftUseOf(id, it ? normUseQty(it) : 1);
+    });
     const t = productTotals(price, feeRate, draftPicks, draftExtras, byId, uses);
     $("pPrevMats").textContent = `${fmtNum(t.mats)}원`;
     $("pPrevFee").textContent = `${fmtNum(t.fee)}원`;
@@ -1836,7 +1862,15 @@
       $("pPrice").value = product.price;
       $("pFee").value = product.fee != null ? product.fee : "";
       draftPicks = new Set(product.picks || []);
-      draftUses = new Map(Object.entries(product.uses || {}).map(([k, v]) => [k, Number(v) > 0 ? Number(v) : 1]));
+      draftUses = new Map();
+      {
+        const itemById = new Map(loadItems().map((x) => [x.id, x]));
+        for (const id of draftPicks) {
+          const it = itemById.get(id);
+          const u = Number((product.uses || {})[id]);
+          draftUses.set(id, u > 0 ? u : (it ? normUseQty(it) : 1));
+        }
+      }
       draftExtras = (product.extras || []).map((e) => ({ ...e }));
       for (const it of loadItems()) {
         if (draftPicks.has(it.id)) expandedGroups.add(it.section || "service");
@@ -1908,10 +1942,15 @@
     const existing = editingProductId ? loadProducts().find((x) => x.id === editingProductId) : null;
     const order = existing && existing.order != null ? existing.order : Date.now();
     const uses = {};
-    draftPicks.forEach((id) => {
-      const q = draftUseOf(id);
-      if (q !== 1) uses[id] = q;
-    });
+    {
+      const itemById = new Map(loadItems().map((x) => [x.id, x]));
+      draftPicks.forEach((id) => {
+        const it = itemById.get(id);
+        const q = draftUseOf(id, it ? normUseQty(it) : 1);
+        const def = it ? normUseQty(it) : 1;
+        if (Math.abs(q - def) > 1e-9) uses[id] = q;
+      });
+    }
     const record = {
       id,
       name,
@@ -1986,18 +2025,19 @@
     const qty = parseFloat($("fQty").value);
     const price = parseFloat($("fPrice").value);
     const per = Math.max(1, parseFloat($("fPerSheet").value) || 1);
+    const useQ = Math.max(0.1, parseFloat($("fUseQty").value) || 1);
     if (!qty || qty <= 0 || isNaN(price) || price < 0) {
       $("previewMake").textContent = "0원";
-      $("previewUnit").textContent = per > 1 ? `1장(개) 단가 0원 · ${fmtNum(per)}등분` : "1장(개) 단가 0원";
+      $("previewUnit").textContent = "1장(개) 단가 0원";
       syncChipStates();
       return;
     }
     const unit = price / qty;
-    const make = unit / per;
+    const make = unit / per * useQ;
     $("previewMake").textContent = `${fmtNum(make)}원`;
     $("previewUnit").textContent = per > 1
-      ? `1장(개) 단가 ${fmtNum(unit)}원 ÷ ${fmtNum(per)}개 제작`
-      : `1장(개) 단가 ${fmtNum(unit)}원 (통째로 사용)`;
+      ? `1장(개) 단가 ${fmtNum(unit)}원 ÷ ${fmtNum(per)}개 제작 × ${fmtNum(useQ)}개 사용`
+      : `1장(개) 단가 ${fmtNum(unit)}원 × ${fmtNum(useQ)}개 사용`;
     syncChipStates();
   }
 
@@ -2014,6 +2054,7 @@
       $("fQty").value = item.qty;
       $("fPrice").value = item.price;
       $("fPerSheet").value = normPerSheet(item);
+      $("fUseQty").value = normUseQty(item);
       $("btnDelete").hidden = false;
       $("btnDelete").textContent = "삭제";
     } else {
@@ -2025,6 +2066,7 @@
       $("fQty").value = "";
       $("fPrice").value = "";
       $("fPerSheet").value = "1";
+      $("fUseQty").value = "1";
       $("btnDelete").hidden = true;
     }
     updatePreview();
@@ -2045,6 +2087,7 @@
     const qty = parseFloat($("fQty").value);
     const price = parseFloat($("fPrice").value);
     const perSheet = parseFloat($("fPerSheet").value);
+    const useQty = parseFloat($("fUseQty").value);
     const section = $("fSection").value;
 
     if (!name) {
@@ -2063,12 +2106,16 @@
       $("sheetErr").textContent = "1장당 제작 개수는 1~100 사이로 입력해 주세요.";
       return;
     }
+    if (!useQty || useQty < 0.1 || useQty > 100) {
+      $("sheetErr").textContent = "사용 개수는 0.1~100 사이로 입력해 주세요.";
+      return;
+    }
 
     const isEdit = Boolean(editingId);
     const id = editingId || `item-${Date.now()}`;
     const existing = editingId ? loadItems().find((x) => x.id === editingId) : null;
     const order = existing ? existing.order : Date.now();
-    const record = { id, section, vendor, name, qty, price, perSheet, order };
+    const record = { id, section, vendor, name, qty, price, perSheet, useQty, order };
     putRecord(ITEM_PREFIX + id, JSON.stringify(record));
     if (SEED_ITEMS.some((s) => s.id === id)) delRecord(DEL_PREFIX + id);
     activeTab = section;
@@ -2115,6 +2162,16 @@
     $("fPerSheet").value = Math.min(100, cur + 1);
     updatePreview();
   });
+  $("useMinus").addEventListener("click", () => {
+    const cur = Math.max(0.1, parseFloat($("fUseQty").value) || 1);
+    $("fUseQty").value = Math.max(0.5, Math.round((cur - 1) * 100) / 100);
+    updatePreview();
+  });
+  $("usePlus").addEventListener("click", () => {
+    const cur = Math.max(0.1, parseFloat($("fUseQty").value) || 1);
+    $("fUseQty").value = Math.round((cur + (cur < 1 ? 0.5 : 1)) * 100) / 100;
+    updatePreview();
+  });
 
   $("tabService").addEventListener("click", () => {
     activeTab = "service";
@@ -2143,6 +2200,7 @@
   $("fQty").addEventListener("input", updatePreview);
   $("fPrice").addEventListener("input", updatePreview);
   $("fPerSheet").addEventListener("input", updatePreview);
+  $("fUseQty").addEventListener("input", updatePreview);
   $("btnSave").addEventListener("click", saveItem);
   $("btnDelete").addEventListener("click", deleteItem);
 
