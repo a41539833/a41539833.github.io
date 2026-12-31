@@ -1639,7 +1639,10 @@
       cb.disabled = gItems.length === 0;
       cb.addEventListener("change", () => {
         if (allPicked) gItems.forEach((it) => draftPicks.delete(it.id));
-        else gItems.forEach((it) => { draftPicks.add(it.id); if (!(Number(draftUses.get(it.id)) > 0)) draftUses.set(it.id, 1); });
+        else {
+          gItems.forEach((it) => { draftPicks.add(it.id); if (!(Number(draftUses.get(it.id)) > 0)) draftUses.set(it.id, 1); });
+          expandedGroups.add(g.key);
+        }
         renderPickList();
         updateProductPreview();
       });
@@ -1835,6 +1838,9 @@
       draftPicks = new Set(product.picks || []);
       draftUses = new Map(Object.entries(product.uses || {}).map(([k, v]) => [k, Number(v) > 0 ? Number(v) : 1]));
       draftExtras = (product.extras || []).map((e) => ({ ...e }));
+      for (const it of loadItems()) {
+        if (draftPicks.has(it.id)) expandedGroups.add(it.section || "service");
+      }
       $("pDelete").hidden = false;
       $("pDelete").textContent = "삭제";
     } else {
