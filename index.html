@@ -375,6 +375,32 @@
   .product-margin strong { font-size: 20px; font-weight: 700; letter-spacing: -0.01em; }
   .product-rate { font-size: 12px; color: var(--quiet); font-weight: 600; }
   .product-margin.neg strong { color: var(--danger); }
+  .product-channels {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin-top: 4px;
+    padding-top: 8px;
+    border-top: 1px solid var(--card);
+  }
+  .product-channels-cap {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--quiet);
+  }
+  .product-channel-row {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+    font-size: 13px;
+    line-height: 1.35;
+  }
+  .product-channel-row .pc-name { min-width: 0; font-weight: 600; }
+  .product-channel-row .pc-fee { flex-shrink: 0; font-size: 12px; font-weight: 600; color: var(--quiet); }
+  .product-channel-row .pc-right { margin-left: auto; flex-shrink: 0; text-align: right; white-space: nowrap; }
+  .product-channel-row .pc-margin { font-size: 15px; font-weight: 700; letter-spacing: -0.01em; }
+  .product-channel-row .pc-rate { font-size: 12px; font-weight: 600; color: var(--quiet); }
+  .product-channel-row.neg .pc-margin { color: var(--danger); }
 
   .empty {
     padding: 26px 12px;
@@ -897,6 +923,51 @@
   .channel-add[hidden] { display: none; }
   .channel-err { min-height: 0; font-size: 12px; }
   .channel-err:empty { display: none; }
+  .field label .label-hint {
+    margin-left: 4px;
+    font-weight: 500;
+    color: var(--faint);
+  }
+  .preview-line[hidden] { display: none; }
+  .chan-compare {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin-top: 6px;
+    padding-top: 10px;
+    border-top: 1px solid var(--card);
+  }
+  .chan-compare[hidden] { display: none; }
+  .chan-compare-title {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--quiet);
+  }
+  .chan-compare-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    align-items: baseline;
+    gap: 10px;
+    font-size: 13px;
+    line-height: 1.35;
+  }
+  .chan-compare-row.chan-compare-head {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--faint);
+  }
+  .chan-compare-head .chan-compare-fee,
+  .chan-compare-head .chan-compare-margin {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--faint);
+  }
+  .chan-compare-name { min-width: 0; font-weight: 600; }
+  .chan-compare-name .pct { font-size: 12px; font-weight: 600; color: var(--quiet); }
+  .chan-compare-fee { font-size: 12px; font-weight: 600; color: var(--quiet); text-align: right; white-space: nowrap; }
+  .chan-compare-margin { font-weight: 700; text-align: right; white-space: nowrap; }
+  .chan-compare-margin .rate { font-size: 12px; font-weight: 600; color: var(--quiet); }
+  .chan-compare-row.neg .chan-compare-margin { color: var(--danger); }
 
   .site-nav {
     display: flex;
@@ -1338,7 +1409,7 @@
     </div>
 
     <div class="field" id="pChannelField">
-      <label>판매처 수수료 선택</label>
+      <label>판매처 수수료 선택 <span class="label-hint">여러 개 선택 가능</span></label>
       <div class="chip-row" id="pChannelChips"></div>
       <div class="channel-add" id="pChannelAdd" hidden>
         <input type="text" id="pChannelName" placeholder="판매처 이름 (예: 네이버 스마트스토어)">
@@ -1346,7 +1417,7 @@
         <button type="button" class="btn-add" id="pChannelSave">추가</button>
       </div>
       <div class="sheet-err channel-err" id="pChannelErr"></div>
-      <p class="field-note">판매처를 누르면 위 판매수수료 (%)가 그 비율로 바뀌어요. 기본 비율은 예시라 실제 요율로 직접 고쳐도 돼요. 위 수수료 칸에 직접 적어도 돼요.</p>
+      <p class="field-note" id="pChannelNote">판매처를 여러 개 골라 한 번에 비교할 수 있어요. 고른 판매처가 없으면 위 판매수수료 (%) 그대로 계산해요.</p>
     </div>
 
     <div class="field">
@@ -1432,15 +1503,24 @@
         <span>재료비</span>
         <span class="p-val" id="pPrevMats">0원</span>
       </div>
-      <div class="preview-line">
+      <div class="preview-line" id="pPrevFeeLine">
         <span>판매수수료</span>
         <span class="p-val" id="pPrevFee">0원</span>
       </div>
-      <div class="preview-line">
+      <div class="preview-line" id="pPrevMarginLine">
         <span>마진</span>
         <span class="p-val" id="pPrevMargin">0원</span>
       </div>
       <div class="preview-sub" id="pPrevRate">판매가를 넣으면 마진율이 나와요</div>
+      <div class="chan-compare" id="pChannelCompare" hidden>
+        <div class="chan-compare-title">채널별 마진 비교</div>
+        <div class="chan-compare-row chan-compare-head" aria-hidden="true">
+          <span>판매처</span>
+          <span class="chan-compare-fee">수수료</span>
+          <span class="chan-compare-margin">마진</span>
+        </div>
+        <div class="chan-compare-rows" id="pChannelCompareRows"></div>
+      </div>
     </div>
 
     <div class="sheet-err" id="pErr"></div>
@@ -1699,8 +1779,9 @@
   // 목록에 없는 재료 직접 추가 폼 — 기본은 접힘(펼치기 버튼으로만 열림)
   let extraPanelOpen = false;
   let editingExtraId = null;
-  // 판매처 수수료 프리셋/사용자 판매처
-  let selectedChannelId = null;
+  // 판매처 수수료 프리셋/사용자 판매처 — 여러 개를 동시에 골라 채널별 마진을 비교한다.
+  // selectedChannels: [{ id, name, fee }] 고른 순서. 첫 번째가 대표라서 위 판매수수료 (%) 칸과 동기화된다.
+  let selectedChannels = [];
   let channelAddOpen = false;
 
   function draftUseOf(id, fallback) {
@@ -1745,6 +1826,13 @@
     return { mats, fee, margin, rate, useTotal };
   }
 
+  function channelTotals(price, mats, feeRate) {
+    const fee = price * feeRate / 100;
+    const margin = price - mats - fee;
+    const rate = price > 0 ? (margin / price) * 100 : 0;
+    return { fee, margin, rate };
+  }
+
   function renderProducts(allItems) {
     const box = $("listProducts");
     box.innerHTML = "";
@@ -1763,7 +1851,12 @@
     for (const p of products) {
       const price = Number(p.price) || 0;
       const feeRate = Number(p.fee) || 0;
-      const t = productTotals(price, feeRate, p.picks || [], p.extras || [], byId, p.uses || {});
+      // 판매처를 2개 이상 골라 둔 제품은 채널마다 마진을 따로 보여 준다. 0~1개면 예전 그대로.
+      const chList = (Array.isArray(p.channels) ? p.channels : [])
+        .map((c) => ({ name: String((c && c.name) || "").trim(), fee: Number(c && c.fee) }))
+        .filter((c) => c.name && Number.isFinite(c.fee));
+      const multi = chList.length >= 2;
+      const t = productTotals(price, multi ? 0 : feeRate, p.picks || [], p.extras || [], byId, p.uses || {});
 
       const btn = document.createElement("button");
       btn.type = "button";
@@ -1783,23 +1876,63 @@
       const meta = document.createElement("div");
       meta.className = "product-cost";
       const useTxt = t.useTotal > 0 ? ` · 사용 ${fmtNum(t.useTotal)}개` : "";
-      meta.textContent = feeRate > 0
-        ? `재료 ${fmtNum(t.mats)}원${useTxt} · 수수료 ${fmtNum(t.fee)}원 (${fmtNum(feeRate)}%)`
-        : `재료 ${fmtNum(t.mats)}원${useTxt}`;
+      meta.textContent = multi
+        ? `재료 ${fmtNum(t.mats)}원${useTxt}`
+        : (feeRate > 0
+          ? `재료 ${fmtNum(t.mats)}원${useTxt} · 수수료 ${fmtNum(t.fee)}원 (${fmtNum(feeRate)}%)`
+          : `재료 ${fmtNum(t.mats)}원${useTxt}`);
 
-      const mg = document.createElement("div");
-      mg.className = "product-margin" + (t.margin < 0 ? " neg" : "");
-      const mk = document.createElement("span");
-      mk.className = "product-margin-label";
-      mk.textContent = "마진";
-      const mv = document.createElement("strong");
-      mv.textContent = `${fmtNum(t.margin)}원`;
-      const mr = document.createElement("span");
-      mr.className = "product-rate";
-      mr.textContent = `마진율 ${fmtNum(t.rate)}%`;
-      mg.append(mk, mv, mr);
+      btn.append(head, meta);
 
-      btn.append(head, meta, mg);
+      if (multi) {
+        const list = document.createElement("div");
+        list.className = "product-channels";
+        const cap = document.createElement("div");
+        cap.className = "product-channels-cap";
+        cap.textContent = "채널별 마진";
+        list.appendChild(cap);
+        for (const ch of chList) {
+          const ct = channelTotals(price, t.mats, ch.fee);
+          const row = document.createElement("div");
+          row.className = "product-channel-row" + (ct.margin < 0 ? " neg" : "");
+          row.setAttribute("data-channel-name", ch.name);
+          const cn = document.createElement("span");
+          cn.className = "pc-name";
+          cn.textContent = ch.name;
+          const cf = document.createElement("span");
+          cf.className = "pc-fee";
+          cf.textContent = channelFeeText(ch.fee);
+          const right = document.createElement("span");
+          right.className = "pc-right";
+          const cm = document.createElement("span");
+          cm.className = "pc-margin";
+          cm.textContent = `${fmtNum(ct.margin)}원`;
+          right.appendChild(cm);
+          if (price > 0) {
+            const cr = document.createElement("span");
+            cr.className = "pc-rate";
+            cr.textContent = ` (${fmtNum(ct.rate)}%)`;
+            right.appendChild(cr);
+          }
+          row.append(cn, cf, right);
+          list.appendChild(row);
+        }
+        btn.appendChild(list);
+      } else {
+        const mg = document.createElement("div");
+        mg.className = "product-margin" + (t.margin < 0 ? " neg" : "");
+        const mk = document.createElement("span");
+        mk.className = "product-margin-label";
+        mk.textContent = "마진";
+        const mv = document.createElement("strong");
+        mv.textContent = `${fmtNum(t.margin)}원`;
+        const mr = document.createElement("span");
+        mr.className = "product-rate";
+        mr.textContent = `마진율 ${fmtNum(t.rate)}%`;
+        mg.append(mk, mv, mr);
+        btn.appendChild(mg);
+      }
+
       btn.addEventListener("click", () => openProductSheet(p));
       box.appendChild(btn);
     }
@@ -2058,13 +2191,73 @@
       const it = byId.get(id);
       uses[id] = draftUseOf(id, it ? normUseQty(it) : 1);
     });
-    const t = productTotals(price, feeRate, draftPicks, draftExtras, byId, uses);
+    const multi = selectedChannels.length >= 2;
+    const t = productTotals(price, multi ? 0 : feeRate, draftPicks, draftExtras, byId, uses);
     $("pPrevMats").textContent = `${fmtNum(t.mats)}원`;
-    $("pPrevFee").textContent = `${fmtNum(t.fee)}원`;
-    $("pPrevMargin").textContent = `${fmtNum(t.margin)}원`;
-    $("pPrevRate").textContent = price > 0
-      ? `마진율 ${fmtNum(t.rate)}% · 재료 ${draftPicks.size}종 · 사용 ${fmtNum(t.useTotal)}개`
-      : "판매가를 넣으면 마진율이 나와요";
+    $("pPrevFeeLine").hidden = multi;
+    $("pPrevMarginLine").hidden = multi;
+    if (multi) {
+      $("pPrevRate").textContent = price > 0
+        ? `재료 ${draftPicks.size}종 · 사용 ${fmtNum(t.useTotal)}개`
+        : "판매가를 넣으면 채널별 마진율이 나와요";
+    } else {
+      $("pPrevFee").textContent = `${fmtNum(t.fee)}원`;
+      $("pPrevMargin").textContent = `${fmtNum(t.margin)}원`;
+      $("pPrevRate").textContent = price > 0
+        ? `마진율 ${fmtNum(t.rate)}% · 재료 ${draftPicks.size}종 · 사용 ${fmtNum(t.useTotal)}개`
+        : "판매가를 넣으면 마진율이 나와요";
+    }
+    renderChannelCompare(price, t.mats, multi);
+    updateChannelNote();
+  }
+
+  function renderChannelCompare(price, mats, multi) {
+    const box = $("pChannelCompare");
+    const rows = $("pChannelCompareRows");
+    if (!box || !rows) return;
+    box.hidden = !multi;
+    rows.innerHTML = "";
+    if (!multi) return;
+    for (const ch of selectedChannels) {
+      const ct = channelTotals(price, mats, ch.fee);
+      const row = document.createElement("div");
+      row.className = "chan-compare-row" + (ct.margin < 0 ? " neg" : "");
+      row.setAttribute("data-channel-name", ch.name);
+      const nm = document.createElement("span");
+      nm.className = "chan-compare-name";
+      nm.textContent = ch.name + " ";
+      const pct = document.createElement("span");
+      pct.className = "pct";
+      pct.textContent = channelFeeText(ch.fee);
+      nm.appendChild(pct);
+      const feeEl = document.createElement("span");
+      feeEl.className = "chan-compare-fee";
+      feeEl.textContent = `${fmtNum(ct.fee)}원`;
+      const mgEl = document.createElement("span");
+      mgEl.className = "chan-compare-margin";
+      mgEl.textContent = `${fmtNum(ct.margin)}원`;
+      if (price > 0) {
+        const rt = document.createElement("span");
+        rt.className = "rate";
+        rt.textContent = ` (${fmtNum(ct.rate)}%)`;
+        mgEl.appendChild(rt);
+      }
+      row.append(nm, feeEl, mgEl);
+      rows.appendChild(row);
+    }
+  }
+
+  function updateChannelNote() {
+    const el = $("pChannelNote");
+    if (!el) return;
+    const n = selectedChannels.length;
+    if (n === 0) {
+      el.textContent = "판매처를 여러 개 골라 한 번에 비교할 수 있어요. 고른 판매처가 없으면 위 판매수수료 (%) 그대로 계산해요.";
+    } else if (n === 1) {
+      el.textContent = "여러 개를 고르면 채널별 마진을 나란히 비교해 보여 줘요. 위 판매수수료 (%)는 고른 판매처의 수수료예요.";
+    } else {
+      el.textContent = `위 판매수수료 (%)는 첫 번째로 고른 ${selectedChannels[0].name}의 수수료예요. 고치면 이 제품의 ${selectedChannels[0].name} 수수료만 바뀌어요.`;
+    }
   }
 
   // ----- 판매처 수수료 프리셋 & 사용자 판매처 -----
@@ -2101,27 +2294,28 @@
     return `${fmtNum(Number(fee) || 0)}%`;
   }
 
+  function isChannelSelected(id) {
+    return selectedChannels.some((c) => c.id === id);
+  }
+
   function renderChannelChips() {
     const box = $("pChannelChips");
     if (!box) return;
     box.innerHTML = "";
     const channels = loadChannels();
-    const feeVal = parseFloat($("pFee").value);
-    if (!selectedChannelId && Number.isFinite(feeVal)) {
-      const match = channels.find((c) => Math.abs(c.fee - feeVal) < 1e-9);
-      if (match) selectedChannelId = match.id;
-    }
     for (const ch of channels) {
+      const sel = selectedChannels.find((c) => c.id === ch.id);
       const wrap = document.createElement("span");
       wrap.className = "channel-wrap";
 
       const btn = document.createElement("button");
       btn.type = "button";
-      btn.className = "chip channel-chip" + (ch.id === selectedChannelId ? " active" : "");
+      btn.className = "chip channel-chip" + (sel ? " active" : "");
       btn.setAttribute("data-channel-id", ch.id);
       btn.setAttribute("data-channel-fee", String(ch.fee));
-      btn.textContent = `${ch.name} ${channelFeeText(ch.fee)}`;
-      btn.addEventListener("click", () => selectChannel(ch));
+      btn.setAttribute("aria-pressed", String(Boolean(sel)));
+      btn.textContent = `${ch.name} ${channelFeeText(sel ? sel.fee : ch.fee)}`;
+      btn.addEventListener("click", () => toggleChannel(ch));
       wrap.appendChild(btn);
 
       if (ch.custom) {
@@ -2150,23 +2344,22 @@
   }
 
   function syncChannelChipStates() {
-    const feeVal = parseFloat($("pFee").value);
-    if (selectedChannelId) {
-      const cur = loadChannels().find((c) => c.id === selectedChannelId);
-      if (!cur || !(Number.isFinite(feeVal) && Math.abs(cur.fee - feeVal) < 1e-9)) selectedChannelId = null;
-    }
-    if (!selectedChannelId && Number.isFinite(feeVal)) {
-      const match = loadChannels().find((c) => Math.abs(c.fee - feeVal) < 1e-9);
-      if (match) selectedChannelId = match.id;
-    }
     document.querySelectorAll("#pChannelChips .channel-chip").forEach((c) => {
-      c.classList.toggle("active", c.getAttribute("data-channel-id") === selectedChannelId);
+      const on = isChannelSelected(c.getAttribute("data-channel-id"));
+      c.classList.toggle("active", on);
+      c.setAttribute("aria-pressed", String(on));
     });
   }
 
-  function selectChannel(ch) {
-    selectedChannelId = ch.id;
-    $("pFee").value = String(ch.fee);
+  // 칩을 누르면 켜짐/꺼짐 토글 — 여러 개를 동시에 켤 수 있다.
+  function toggleChannel(ch) {
+    const idx = selectedChannels.findIndex((c) => c.id === ch.id);
+    if (idx >= 0) {
+      selectedChannels.splice(idx, 1);
+    } else {
+      selectedChannels.push({ id: ch.id, name: ch.name, fee: ch.fee });
+    }
+    if (selectedChannels.length) $("pFee").value = String(selectedChannels[0].fee);
     $("pChannelErr").textContent = "";
     renderChannelChips();
     updateProductPreview();
@@ -2174,8 +2367,11 @@
 
   function removeChannel(ch) {
     delRecord(CHANNEL_PREFIX + ch.id);
-    if (selectedChannelId === ch.id) selectedChannelId = null;
+    const wasFirst = selectedChannels.length > 0 && selectedChannels[0].id === ch.id;
+    selectedChannels = selectedChannels.filter((c) => c.id !== ch.id);
+    if (selectedChannels.length && wasFirst) $("pFee").value = String(selectedChannels[0].fee);
     renderChannelChips();
+    updateProductPreview();
     showToast("판매처를 뺐어요");
   }
 
@@ -2213,11 +2409,41 @@
     $("pChannelErr").textContent = "";
     channelAddOpen = false;
     $("pChannelAdd").hidden = true;
-    selectedChannelId = id;
-    $("pFee").value = String(fee);
+    selectedChannels.push({ id, name, fee });
+    if (selectedChannels.length === 1) $("pFee").value = String(fee);
     renderChannelChips();
     updateProductPreview();
     showToast("판매처를 추가했어요");
+  }
+
+  // 저장된 제품의 판매처 선택을 되살린다.
+  // channels 배열이 있으면 그대로(빈 배열이면 선택 없음), 없으면 옛 기록(channel 이름 또는 fee 값)으로 맞춘다.
+  function restoreChannelsForProduct(product) {
+    selectedChannels = [];
+    const channels = loadChannels();
+    const feeVal = parseFloat($("pFee").value);
+    if (product && Array.isArray(product.channels)) {
+      for (const c of product.channels) {
+        const name = String((c && c.name) || "").trim();
+        if (!name) continue;
+        const def = channels.find((x) => x.name === name);
+        if (!def || selectedChannels.some((s) => s.id === def.id)) continue;
+        const f = Number(c.fee);
+        selectedChannels.push({ id: def.id, name: def.name, fee: Number.isFinite(f) && f >= 0 ? f : def.fee });
+      }
+    } else if (product && product.channel) {
+      const def = channels.find((x) => x.name === product.channel);
+      if (def && (!Number.isFinite(feeVal) || Math.abs(def.fee - feeVal) < 1e-9)) {
+        selectedChannels.push({ id: def.id, name: def.name, fee: def.fee });
+      } else if (Number.isFinite(feeVal) && feeVal >= 0) {
+        const m = channels.find((x) => Math.abs(x.fee - feeVal) < 1e-9);
+        if (m) selectedChannels.push({ id: m.id, name: m.name, fee: m.fee });
+      }
+    } else if (Number.isFinite(feeVal) && feeVal >= 0) {
+      const m = channels.find((x) => Math.abs(x.fee - feeVal) < 1e-9);
+      if (m) selectedChannels.push({ id: m.id, name: m.name, fee: m.fee });
+    }
+    if (selectedChannels.length) $("pFee").value = String(selectedChannels[0].fee);
   }
 
   // ----- 목록에 없는 재료 직접 추가 (서비스 픽 재료 추가 폼과 동일) -----
@@ -2335,7 +2561,7 @@
     expandedGroups = new Set();
     setExtraPanel(false);
     resetExtraForm();
-    selectedChannelId = null;
+    selectedChannels = [];
     channelAddOpen = false;
     $("pChannelAdd").hidden = true;
     $("pChannelErr").textContent = "";
@@ -2358,10 +2584,7 @@
         }
       }
       draftExtras = (product.extras || []).map((e) => ({ ...e }));
-      if (product.channel) {
-        const savedCh = loadChannels().find((c) => c.name === product.channel);
-        if (savedCh) selectedChannelId = savedCh.id;
-      }
+      restoreChannelsForProduct(product);
       $("pDelete").hidden = false;
       $("pDelete").textContent = "삭제";
     } else {
@@ -2375,6 +2598,7 @@
       draftExtras = [];
       $("pDelete").hidden = true;
     }
+    if (!product) restoreChannelsForProduct(null);
     renderPickList();
     renderExtraList();
     renderChannelChips();
@@ -2478,20 +2702,23 @@
         if (Math.abs(q - def) > 1e-9) uses[id] = q;
       });
     }
+    // 고른 판매처를 모두 저장. 첫 번째가 대표(channel)이고, fee 칸 값이 첫 번째 판매처의 수수료.
+    const channels = selectedChannels.map((c, i) => ({
+      name: c.name,
+      fee: i === 0 ? fee : (Number(c.fee) || 0)
+    }));
     const record = {
       id,
       name,
       price,
       fee,
+      channel: channels.length ? channels[0].name : "",
+      channels,
       picks: [...draftPicks],
       uses,
       extras: draftExtras.map((e) => ({ ...e })),
       order
     };
-    if (selectedChannelId) {
-      const ch = loadChannels().find((c) => c.id === selectedChannelId);
-      if (ch && Math.abs(ch.fee - fee) < 1e-9) record.channel = ch.name;
-    }
     putRecord(PRODUCT_PREFIX + id, JSON.stringify(record));
     closeProductSheet();
     render();
@@ -2729,8 +2956,13 @@
   });
   $("pPrice").addEventListener("input", updateProductPreview);
   $("pFee").addEventListener("input", () => {
+    const v = parseFloat($("pFee").value);
+    // 여러 판매처를 골랐을 때 이 칸을 고치면 첫 번째 판매처의 수수료만 이 제품에서 바뀐다(칩은 그대로 켜짐).
+    if (selectedChannels.length && Number.isFinite(v) && v >= 0) {
+      selectedChannels[0].fee = v;
+      renderChannelChips();
+    }
     updateProductPreview();
-    syncChannelChipStates();
   });
   $("pChannelSave").addEventListener("click", addChannel);
   $("pChannelName").addEventListener("keydown", (e) => {
