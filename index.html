@@ -563,7 +563,8 @@
     color: var(--on-key);
   }
   .chip:active { transform: scale(.96); }
-  #vendorChips .chip {
+  #vendorChips .chip,
+  #peVendorChips .chip {
     max-width: 120px;
     white-space: nowrap;
     overflow: hidden;
@@ -751,25 +752,42 @@
   .field .pick-list .use-input:focus { box-shadow: 0 0 0 2px var(--key); }
   .use-note { flex-basis: 100%; font-size: 12px; color: var(--quiet); line-height: 1.4; }
 
-  .extra-add {
-    display: grid;
-    grid-template-columns: 1fr 96px auto;
+  .extra-head {
+    display: flex;
+    align-items: center;
     gap: 6px;
+    min-height: 44px;
   }
-  .extra-add input[type="text"],
-  .extra-add input[type="number"] {
-    min-height: 46px;
-    padding: 0 12px;
-    border: 0;
-    border-radius: var(--radius-ctrl);
+  .extra-title {
+    flex: 1;
+    min-width: 0;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--quiet);
+  }
+  .extra-count {
+    flex-shrink: 0;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--quiet);
+  }
+  .extra-head .group-toggle {
+    margin: 0;
     background: var(--fill);
-    color: var(--text);
-    font: inherit;
-    font-size: 14px;
-    outline: none;
-    width: 100%;
   }
-  .extra-add input:focus { box-shadow: 0 0 0 2px var(--key); }
+  .extra-head .group-toggle[aria-expanded="true"] {
+    background: var(--key);
+    color: var(--on-key);
+  }
+  .extra-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding-top: 2px;
+  }
+  .extra-panel[hidden] { display: none; }
+  .extra-err { min-height: 0; }
+  .extra-err:empty { display: none; }
   .btn-add {
     appearance: none;
     border: 0;
@@ -785,19 +803,42 @@
     transition: transform 120ms ease-out;
   }
   .btn-add:active { transform: scale(.97); }
+  .extra-submit { width: 100%; }
   .extra-list {
     display: flex;
     flex-direction: column;
+    gap: 6px;
   }
+  .extra-list:empty { display: none; }
   .extra-row {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: 6px;
     min-height: 44px;
-    padding: 0 2px 0 8px;
+    padding: 0 2px 0 4px;
+    border-radius: var(--radius-ctrl);
+    background: var(--fill);
   }
-  .extra-name { flex: 1; min-width: 0; font-size: 14px; font-weight: 600; }
-  .extra-cost { font-size: 13px; color: var(--quiet); font-weight: 600; flex-shrink: 0; }
+  .extra-main {
+    appearance: none;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    justify-content: center;
+    min-height: 44px;
+    padding: 7px 4px 7px 8px;
+    cursor: pointer;
+  }
+  .extra-name { font-size: 14px; font-weight: 600; line-height: 1.3; }
+  .extra-meta { font-size: 11px; font-weight: 500; color: var(--quiet); line-height: 1.35; }
+  .extra-cost { font-size: 13px; color: var(--text); font-weight: 700; flex-shrink: 0; }
   .extra-remove {
     appearance: none;
     border: 0;
@@ -811,7 +852,51 @@
     justify-content: center;
     cursor: pointer;
   }
-  .extra-remove:active { background: var(--fill); }
+  .extra-remove:active { background: var(--card); }
+
+  .channel-wrap {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+  }
+  .channel-chip.active {
+    background: var(--key);
+    color: var(--on-key);
+  }
+  .channel-del {
+    appearance: none;
+    border: 0;
+    width: 32px;
+    height: 36px;
+    border-radius: 999px;
+    background: var(--fill);
+    color: var(--quiet);
+    font: inherit;
+    font-size: 16px;
+    font-weight: 700;
+    line-height: 1;
+    cursor: pointer;
+    transition: transform 120ms ease-out;
+  }
+  .channel-del:active { transform: scale(.94); }
+  .channel-add-btn {
+    background: transparent;
+    box-shadow: inset 0 0 0 1px var(--faint);
+    color: var(--quiet);
+  }
+  .channel-add-btn[aria-expanded="true"] {
+    background: var(--key);
+    color: var(--on-key);
+    box-shadow: none;
+  }
+  .channel-add {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 92px auto;
+    gap: 6px;
+  }
+  .channel-add[hidden] { display: none; }
+  .channel-err { min-height: 0; font-size: 12px; }
+  .channel-err:empty { display: none; }
 
   .site-nav {
     display: flex;
@@ -1251,7 +1336,18 @@
         <input type="number" id="pFee" inputmode="decimal" min="0" step="any" placeholder="11.88">
       </div>
     </div>
-    <p class="field-note">수수료는 쿠팡 실질 비율(부가세 포함 11.88%)로 미리 넣어 둘게요. 다른 판매처면 고쳐 주세요.</p>
+
+    <div class="field" id="pChannelField">
+      <label>판매처 수수료 선택</label>
+      <div class="chip-row" id="pChannelChips"></div>
+      <div class="channel-add" id="pChannelAdd" hidden>
+        <input type="text" id="pChannelName" placeholder="판매처 이름 (예: 네이버 스마트스토어)">
+        <input type="number" id="pChannelFee" inputmode="decimal" min="0" step="any" placeholder="수수료 %">
+        <button type="button" class="btn-add" id="pChannelSave">추가</button>
+      </div>
+      <div class="sheet-err channel-err" id="pChannelErr"></div>
+      <p class="field-note">판매처를 누르면 위 판매수수료 (%)가 그 비율로 바뀌어요. 기본 비율은 예시라 실제 요율로 직접 고쳐도 돼요. 위 수수료 칸에 직접 적어도 돼요.</p>
+    </div>
 
     <div class="field">
       <label>들어가는 재료</label>
@@ -1259,14 +1355,76 @@
       <p class="field-note">재료 구역은 기본으로 접혀 있어요. 구역째 체크하면 재료가 한 번에 다 들어가고, ‘펼치기’를 누른 구역만 재료마다 1장당 개수와 사용 개수가 보여요. −/+로 개수를 바꾸면 그 재료가 자동으로 체크돼요.</p>
     </div>
 
-    <div class="field">
-      <label for="pExtraName">목록에 없는 재료는 직접 추가</label>
-      <div class="extra-add">
-        <input type="text" id="pExtraName" placeholder="재료 이름">
-        <input type="number" id="pExtraCost" inputmode="decimal" min="0" step="any" placeholder="원가(원)">
-        <button type="button" class="btn-add" id="pExtraAdd">추가</button>
+    <div class="field" id="pExtraField">
+      <div class="extra-head">
+        <span class="extra-title" id="pExtraTitle">목록에 없는 재료는 직접 추가</span>
+        <span class="extra-count" id="pExtraCount" hidden></span>
+        <button type="button" class="group-toggle extra-toggle" id="pExtraToggle" aria-expanded="false" aria-controls="pExtraPanel" aria-label="목록에 없는 재료 직접 추가 펼치기">펼치기 ▸</button>
       </div>
       <div class="extra-list" id="pExtraList"></div>
+      <div class="extra-panel" id="pExtraPanel" hidden>
+        <div class="field">
+          <label for="peVendor">구매처</label>
+          <div class="chip-row" id="peVendorChips"></div>
+          <input type="text" id="peVendor" placeholder="예: 쿠팡, 이레화방 (직접 입력 가능)">
+        </div>
+
+        <div class="field">
+          <label for="peName">품목명</label>
+          <input type="text" id="peName" placeholder="예: 탐사 백상지 180g">
+        </div>
+
+        <div class="row-2">
+          <div class="field">
+            <label for="peQty">구매 개수 (장/개)</label>
+            <input type="number" id="peQty" inputmode="decimal" min="1" step="any" placeholder="100">
+          </div>
+          <div class="field">
+            <label for="pePrice">가격 (원)</label>
+            <input type="number" id="pePrice" inputmode="decimal" min="0" step="any" placeholder="4350">
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="pePerSheet">1장당 제작 개수 (1~100개)</label>
+          <div class="chip-row" id="peSplitChips">
+            <button type="button" class="chip" data-split="1">1개 (통째)</button>
+            <button type="button" class="chip" data-split="2">2개 (반장)</button>
+            <button type="button" class="chip" data-split="3">3개</button>
+            <button type="button" class="chip" data-split="4">4개</button>
+            <button type="button" class="chip" data-split="5">5개</button>
+            <button type="button" class="chip" data-split="6">6개</button>
+            <button type="button" class="chip" data-split="10">10개</button>
+          </div>
+          <div class="stepper">
+            <button type="button" class="step-btn" id="peSplitMinus" aria-label="1장당 개수 줄이기">−</button>
+            <input type="number" id="pePerSheet" inputmode="numeric" min="1" max="100" step="1" value="1" placeholder="1~100">
+            <button type="button" class="step-btn" id="peSplitPlus" aria-label="1장당 개수 늘리기">+</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="peUseQty">1개 만들 때 사용 개수 (기본 1개)</label>
+          <div class="stepper">
+            <button type="button" class="step-btn" id="peUseMinus" aria-label="사용 개수 줄이기">−</button>
+            <input type="number" id="peUseQty" inputmode="decimal" min="0.1" max="100" step="1" value="1" placeholder="1">
+            <button type="button" class="step-btn" id="peUsePlus" aria-label="사용 개수 늘리기">+</button>
+          </div>
+          <p class="field-note">제품 하나에 이 재료를 몇 개(몇 장 분량) 쓰는지 적어요. 예: 1장당 6개 제작하는 종이를 1개 쓰면 1, 두 개 쓰면 2.</p>
+        </div>
+
+        <div class="preview-box">
+          <div class="preview-line">
+            <span>1개 제작 원가</span>
+            <span class="p-val" id="pePreviewMake">0원</span>
+          </div>
+          <div class="preview-sub" id="pePreviewUnit">1장(개) 단가 0원</div>
+        </div>
+
+        <div class="sheet-err extra-err" id="peErr"></div>
+
+        <button type="button" class="btn-add extra-submit" id="pExtraAdd">추가</button>
+      </div>
     </div>
 
     <div class="preview-box">
@@ -1302,6 +1460,7 @@
 
   const ITEM_PREFIX = "item:";
   const DEL_PREFIX = "deleted:";
+  const CHANNEL_PREFIX = "channel:";
   let activeTab = sessionStorage.getItem("activeTab") || "service";
   let editingId = null;
   let confirmDelete = false;
@@ -1537,6 +1696,12 @@
   // 재료 구역 펼침 상태 — 제품 추가/수정을 열 때마다 비워서 기본은 모두 접힘.
   // 오직 구역의 펼치기/접기 버튼을 눌렀을 때만 바뀐다(체크박스로는 절대 펼쳐지지 않음).
   let expandedGroups = new Set();
+  // 목록에 없는 재료 직접 추가 폼 — 기본은 접힘(펼치기 버튼으로만 열림)
+  let extraPanelOpen = false;
+  let editingExtraId = null;
+  // 판매처 수수료 프리셋/사용자 판매처
+  let selectedChannelId = null;
+  let channelAddOpen = false;
 
   function draftUseOf(id, fallback) {
     const v = Number(draftUses.get(id));
@@ -1818,16 +1983,49 @@
     }
   }
 
+  function extraMetaText(ex) {
+    const hasMeta = Number(ex.qty) > 0 && ex.price != null && ex.makeQty != null;
+    if (!hasMeta) return "";
+    const parts = [];
+    if (ex.vendor) parts.push(String(ex.vendor));
+    parts.push(`${fmtNum(Number(ex.qty))}개`);
+    parts.push(`${fmtNum(Number(ex.price))}원`);
+    parts.push(`1장당 ${fmtNum(Number(ex.makeQty))}개`);
+    parts.push(`${fmtNum(Number(ex.useQty) > 0 ? Number(ex.useQty) : 1)}개 사용`);
+    return parts.join(" · ");
+  }
+
   function renderExtraList() {
     const box = $("pExtraList");
     box.innerHTML = "";
+    const cnt = $("pExtraCount");
+    if (cnt) {
+      cnt.hidden = draftExtras.length === 0;
+      cnt.textContent = `${draftExtras.length}개`;
+    }
     draftExtras.forEach((ex, idx) => {
       const row = document.createElement("div");
       row.className = "extra-row";
+      row.setAttribute("data-extra-id", ex.id || "");
+
+      const main = document.createElement("button");
+      main.type = "button";
+      main.className = "extra-main";
+      main.setAttribute("aria-label", `${ex.name} 수정`);
 
       const nm = document.createElement("span");
       nm.className = "extra-name";
       nm.textContent = ex.name;
+      main.appendChild(nm);
+
+      const metaTxt = extraMetaText(ex);
+      if (metaTxt) {
+        const mt = document.createElement("span");
+        mt.className = "extra-meta";
+        mt.textContent = metaTxt;
+        main.appendChild(mt);
+      }
+      main.addEventListener("click", () => startEditExtra(ex));
 
       const cs = document.createElement("span");
       cs.className = "extra-cost";
@@ -1839,12 +2037,14 @@
       rm.setAttribute("aria-label", `${ex.name} 빼기`);
       rm.innerHTML = '<svg class="glyph" aria-hidden="true"><use href="#glyph-x"></use></svg>';
       rm.addEventListener("click", () => {
+        const removedId = ex.id;
         draftExtras.splice(idx, 1);
+        if (removedId && editingExtraId === removedId) resetExtraForm();
         renderExtraList();
         updateProductPreview();
       });
 
-      row.append(nm, cs, rm);
+      row.append(main, cs, rm);
       box.appendChild(row);
     });
   }
@@ -1867,10 +2067,280 @@
       : "판매가를 넣으면 마진율이 나와요";
   }
 
+  // ----- 판매처 수수료 프리셋 & 사용자 판매처 -----
+  const CHANNEL_PRESETS = [
+    { id: "preset-smartstore", name: "네이버 스마트스토어", fee: 5.8 },
+    { id: "preset-daangn", name: "당근", fee: 0 },
+    { id: "preset-idus", name: "아이디어스", fee: 15 },
+    { id: "preset-coupang", name: "쿠팡", fee: 11.88 }
+  ];
+
+  function loadChannels() {
+    const custom = [];
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (!k || !k.startsWith(CHANNEL_PREFIX)) continue;
+      try {
+        const obj = JSON.parse(localStorage.getItem(k));
+        if (obj && obj.id && String(obj.name || "").trim() && Number.isFinite(Number(obj.fee))) {
+          custom.push({
+            id: obj.id,
+            name: String(obj.name).trim(),
+            fee: Number(obj.fee),
+            custom: true,
+            order: Number(obj.order) || 0
+          });
+        }
+      } catch (_) {}
+    }
+    custom.sort((a, b) => (a.order || 0) - (b.order || 0));
+    return [...CHANNEL_PRESETS.map((c) => ({ ...c, custom: false })), ...custom];
+  }
+
+  function channelFeeText(fee) {
+    return `${fmtNum(Number(fee) || 0)}%`;
+  }
+
+  function renderChannelChips() {
+    const box = $("pChannelChips");
+    if (!box) return;
+    box.innerHTML = "";
+    const channels = loadChannels();
+    const feeVal = parseFloat($("pFee").value);
+    if (!selectedChannelId && Number.isFinite(feeVal)) {
+      const match = channels.find((c) => Math.abs(c.fee - feeVal) < 1e-9);
+      if (match) selectedChannelId = match.id;
+    }
+    for (const ch of channels) {
+      const wrap = document.createElement("span");
+      wrap.className = "channel-wrap";
+
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "chip channel-chip" + (ch.id === selectedChannelId ? " active" : "");
+      btn.setAttribute("data-channel-id", ch.id);
+      btn.setAttribute("data-channel-fee", String(ch.fee));
+      btn.textContent = `${ch.name} ${channelFeeText(ch.fee)}`;
+      btn.addEventListener("click", () => selectChannel(ch));
+      wrap.appendChild(btn);
+
+      if (ch.custom) {
+        const del = document.createElement("button");
+        del.type = "button";
+        del.className = "channel-del";
+        del.setAttribute("data-channel-del", ch.id);
+        del.setAttribute("aria-label", `${ch.name} 판매처 빼기`);
+        del.textContent = "×";
+        del.addEventListener("click", () => removeChannel(ch));
+        wrap.appendChild(del);
+      }
+      box.appendChild(wrap);
+    }
+
+    const add = document.createElement("button");
+    add.type = "button";
+    add.className = "chip channel-add-btn";
+    add.id = "pChannelAddToggle";
+    add.setAttribute("aria-expanded", String(channelAddOpen));
+    add.textContent = channelAddOpen ? "닫기" : "+ 판매처 추가";
+    add.addEventListener("click", () => setChannelAdd(!channelAddOpen));
+    box.appendChild(add);
+
+    syncChannelChipStates();
+  }
+
+  function syncChannelChipStates() {
+    const feeVal = parseFloat($("pFee").value);
+    if (selectedChannelId) {
+      const cur = loadChannels().find((c) => c.id === selectedChannelId);
+      if (!cur || !(Number.isFinite(feeVal) && Math.abs(cur.fee - feeVal) < 1e-9)) selectedChannelId = null;
+    }
+    if (!selectedChannelId && Number.isFinite(feeVal)) {
+      const match = loadChannels().find((c) => Math.abs(c.fee - feeVal) < 1e-9);
+      if (match) selectedChannelId = match.id;
+    }
+    document.querySelectorAll("#pChannelChips .channel-chip").forEach((c) => {
+      c.classList.toggle("active", c.getAttribute("data-channel-id") === selectedChannelId);
+    });
+  }
+
+  function selectChannel(ch) {
+    selectedChannelId = ch.id;
+    $("pFee").value = String(ch.fee);
+    $("pChannelErr").textContent = "";
+    renderChannelChips();
+    updateProductPreview();
+  }
+
+  function removeChannel(ch) {
+    delRecord(CHANNEL_PREFIX + ch.id);
+    if (selectedChannelId === ch.id) selectedChannelId = null;
+    renderChannelChips();
+    showToast("판매처를 뺐어요");
+  }
+
+  function setChannelAdd(open) {
+    channelAddOpen = Boolean(open);
+    $("pChannelAdd").hidden = !channelAddOpen;
+    $("pChannelErr").textContent = "";
+    if (channelAddOpen) {
+      $("pChannelName").value = "";
+      $("pChannelFee").value = "";
+      renderChannelChips();
+      if ($("pChannelName").focus) $("pChannelName").focus();
+    } else {
+      renderChannelChips();
+    }
+  }
+
+  function addChannel() {
+    const name = $("pChannelName").value.trim();
+    const fee = parseFloat($("pChannelFee").value);
+    if (!name) {
+      $("pChannelErr").textContent = "판매처 이름을 입력해 주세요.";
+      return;
+    }
+    if (isNaN(fee) || fee < 0) {
+      $("pChannelErr").textContent = "수수료 (%)를 0 이상으로 입력해 주세요.";
+      return;
+    }
+    if (loadChannels().some((c) => c.name === name)) {
+      $("pChannelErr").textContent = "같은 이름의 판매처가 이미 있어요.";
+      return;
+    }
+    const id = `ch-${Date.now()}`;
+    putRecord(CHANNEL_PREFIX + id, JSON.stringify({ id, name, fee, order: Date.now() }));
+    $("pChannelErr").textContent = "";
+    channelAddOpen = false;
+    $("pChannelAdd").hidden = true;
+    selectedChannelId = id;
+    $("pFee").value = String(fee);
+    renderChannelChips();
+    updateProductPreview();
+    showToast("판매처를 추가했어요");
+  }
+
+  // ----- 목록에 없는 재료 직접 추가 (서비스 픽 재료 추가 폼과 동일) -----
+  function vendorChipNames(currentVendor) {
+    const recent = [...loadItems()].sort((a, b) => (b.order || 0) - (a.order || 0));
+    const list = [];
+    const seen = new Set();
+    const push = (v) => {
+      const name = (v || "").trim();
+      if (!name || seen.has(name) || list.length >= MAX_VENDOR_CHIPS) return;
+      seen.add(name);
+      list.push(name);
+    };
+    push(currentVendor);
+    for (const item of recent) push(item.vendor);
+    for (const v of DEFAULT_VENDORS) push(v);
+    return list;
+  }
+
+  function renderExtraVendorChips() {
+    const wrap = $("peVendorChips");
+    if (!wrap) return;
+    wrap.innerHTML = "";
+    const cur = ($("peVendor").value || "").trim();
+    for (const v of vendorChipNames(cur)) {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "chip";
+      btn.setAttribute("data-vendor", v);
+      btn.textContent = v;
+      wrap.appendChild(btn);
+    }
+    syncExtraChipStates();
+  }
+
+  function syncExtraChipStates() {
+    const v = ($("peVendor").value || "").trim();
+    document.querySelectorAll("#peVendorChips .chip").forEach((c) => {
+      c.classList.toggle("active", c.getAttribute("data-vendor") === v);
+    });
+    const sp = $("pePerSheet").value.trim();
+    document.querySelectorAll("#peSplitChips .chip").forEach((c) => {
+      c.classList.toggle("active", c.getAttribute("data-split") === sp);
+    });
+  }
+
+  function updateExtraPreview() {
+    const qty = parseFloat($("peQty").value);
+    const price = parseFloat($("pePrice").value);
+    const perRaw = parseFloat($("pePerSheet").value);
+    const per = Math.max(1, Math.min(100, perRaw || 1));
+    const useRaw = parseFloat($("peUseQty").value);
+    const useQ = Math.max(0.1, useRaw || 1);
+    if (!qty || qty <= 0 || isNaN(price) || price < 0) {
+      $("pePreviewMake").textContent = "0원";
+      $("pePreviewUnit").textContent = "1장(개) 단가 0원";
+      syncExtraChipStates();
+      return;
+    }
+    const unit = price / qty;
+    const make = unit / per * useQ;
+    $("pePreviewMake").textContent = `${fmtNum(make)}원`;
+    $("pePreviewUnit").textContent = per > 1
+      ? `1장(개) 단가 ${fmtNum(unit)}원 ÷ ${fmtNum(per)}개 제작 × ${fmtNum(useQ)}개 사용`
+      : `1장(개) 단가 ${fmtNum(unit)}원 × ${fmtNum(useQ)}개 사용`;
+    syncExtraChipStates();
+  }
+
+  function setExtraPanel(open) {
+    extraPanelOpen = Boolean(open);
+    $("pExtraPanel").hidden = !extraPanelOpen;
+    const tog = $("pExtraToggle");
+    tog.setAttribute("aria-expanded", String(extraPanelOpen));
+    tog.textContent = extraPanelOpen ? "접기 ▾" : "펼치기 ▸";
+    tog.setAttribute("aria-label", extraPanelOpen ? "목록에 없는 재료 직접 추가 접기" : "목록에 없는 재료 직접 추가 펼치기");
+    if (extraPanelOpen) {
+      renderExtraVendorChips();
+      updateExtraPreview();
+    }
+  }
+
+  function resetExtraForm() {
+    editingExtraId = null;
+    $("peVendor").value = "";
+    $("peName").value = "";
+    $("peQty").value = "";
+    $("pePrice").value = "";
+    $("pePerSheet").value = "1";
+    $("peUseQty").value = "1";
+    $("peErr").textContent = "";
+    $("pExtraAdd").textContent = "추가";
+    if (extraPanelOpen) {
+      renderExtraVendorChips();
+      updateExtraPreview();
+    }
+  }
+
+  function startEditExtra(ex) {
+    editingExtraId = ex.id || null;
+    const hasMeta = Number(ex.qty) > 0 && ex.price != null && ex.makeQty != null;
+    $("peVendor").value = ex.vendor || "";
+    $("peName").value = ex.name || "";
+    $("peQty").value = hasMeta ? String(ex.qty) : "1";
+    $("pePrice").value = hasMeta ? String(ex.price) : String(Number(ex.cost) || 0);
+    $("pePerSheet").value = hasMeta ? String(Number(ex.makeQty) > 0 ? ex.makeQty : 1) : "1";
+    $("peUseQty").value = hasMeta ? String(Number(ex.useQty) > 0 ? ex.useQty : 1) : "1";
+    $("peErr").textContent = "";
+    $("pExtraAdd").textContent = "수정";
+    setExtraPanel(true);
+  }
+
   function openProductSheet(product) {
     pConfirmDelete = false;
     $("pErr").textContent = "";
     expandedGroups = new Set();
+    setExtraPanel(false);
+    resetExtraForm();
+    selectedChannelId = null;
+    channelAddOpen = false;
+    $("pChannelAdd").hidden = true;
+    $("pChannelErr").textContent = "";
+    $("pChannelName").value = "";
+    $("pChannelFee").value = "";
     if (product) {
       editingProductId = product.id;
       $("pSheetTitle").textContent = "제품 수정";
@@ -1888,6 +2358,10 @@
         }
       }
       draftExtras = (product.extras || []).map((e) => ({ ...e }));
+      if (product.channel) {
+        const savedCh = loadChannels().find((c) => c.name === product.channel);
+        if (savedCh) selectedChannelId = savedCh.id;
+      }
       $("pDelete").hidden = false;
       $("pDelete").textContent = "삭제";
     } else {
@@ -1901,10 +2375,9 @@
       draftExtras = [];
       $("pDelete").hidden = true;
     }
-    $("pExtraName").value = "";
-    $("pExtraCost").value = "";
     renderPickList();
     renderExtraList();
+    renderChannelChips();
     updateProductPreview();
     $("pBackdrop").classList.add("open");
     $("pBackdrop").setAttribute("aria-hidden", "false");
@@ -1918,18 +2391,59 @@
   }
 
   function addExtraMaterial() {
-    const name = $("pExtraName").value.trim();
-    const cost = parseFloat($("pExtraCost").value);
-    if (!name || isNaN(cost) || cost < 0) {
-      $("pErr").textContent = "재료 이름과 원가를 함께 적어 주세요.";
+    const name = $("peName").value.trim();
+    const vendor = $("peVendor").value.trim();
+    const qty = parseFloat($("peQty").value);
+    const price = parseFloat($("pePrice").value);
+    const makeQty = parseFloat($("pePerSheet").value);
+    const useQty = parseFloat($("peUseQty").value);
+
+    if (!name) {
+      $("peErr").textContent = "품목명을 입력해 주세요.";
       return;
     }
+    if (!qty || qty <= 0) {
+      $("peErr").textContent = "구매 개수를 1 이상으로 입력해 주세요.";
+      return;
+    }
+    if (isNaN(price) || price < 0) {
+      $("peErr").textContent = "가격을 입력해 주세요.";
+      return;
+    }
+    if (!makeQty || makeQty < 1 || makeQty > 100) {
+      $("peErr").textContent = "1장당 제작 개수는 1~100 사이로 입력해 주세요.";
+      return;
+    }
+    if (!useQty || useQty < 0.1 || useQty > 100) {
+      $("peErr").textContent = "사용 개수는 0.1~100 사이로 입력해 주세요.";
+      return;
+    }
+
+    $("peErr").textContent = "";
     $("pErr").textContent = "";
-    draftExtras.push({ id: `ex-${Date.now()}`, name, cost });
-    $("pExtraName").value = "";
-    $("pExtraCost").value = "";
+    const cost = (price / qty) / makeQty * useQty;
+    const wasEdit = Boolean(editingExtraId);
+    const record = {
+      id: editingExtraId || `ex-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+      name,
+      cost,
+      vendor,
+      qty,
+      price,
+      makeQty,
+      useQty
+    };
+    if (editingExtraId) {
+      const idx = draftExtras.findIndex((e) => e.id === editingExtraId);
+      if (idx >= 0) draftExtras[idx] = record;
+      else draftExtras.push(record);
+    } else {
+      draftExtras.push(record);
+    }
+    resetExtraForm();
     renderExtraList();
     updateProductPreview();
+    showToast(wasEdit ? "고쳤어요" : "재료를 추가했어요");
   }
 
   function saveProduct() {
@@ -1974,6 +2488,10 @@
       extras: draftExtras.map((e) => ({ ...e })),
       order
     };
+    if (selectedChannelId) {
+      const ch = loadChannels().find((c) => c.id === selectedChannelId);
+      if (ch && Math.abs(ch.fee - fee) < 1e-9) record.channel = ch.name;
+    }
     putRecord(PRODUCT_PREFIX + id, JSON.stringify(record));
     closeProductSheet();
     render();
@@ -1999,21 +2517,8 @@
   function renderVendorChips(currentVendor) {
     const wrap = $("vendorChips");
     if (!wrap) return;
-    const recent = [...loadItems()]
-      .sort((a, b) => (b.order || 0) - (a.order || 0));
-    const list = [];
-    const seen = new Set();
-    const push = (v) => {
-      const name = (v || "").trim();
-      if (!name || seen.has(name) || list.length >= MAX_VENDOR_CHIPS) return;
-      seen.add(name);
-      list.push(name);
-    };
-    push(currentVendor);
-    for (const item of recent) push(item.vendor);
-    for (const v of DEFAULT_VENDORS) push(v);
     wrap.innerHTML = "";
-    for (const v of list) {
+    for (const v of vendorChipNames(currentVendor)) {
       const btn = document.createElement("button");
       btn.type = "button";
       btn.className = "chip";
@@ -2223,8 +2728,57 @@
     if (e.target === $("pBackdrop")) closeProductSheet();
   });
   $("pPrice").addEventListener("input", updateProductPreview);
-  $("pFee").addEventListener("input", updateProductPreview);
+  $("pFee").addEventListener("input", () => {
+    updateProductPreview();
+    syncChannelChipStates();
+  });
+  $("pChannelSave").addEventListener("click", addChannel);
+  $("pChannelName").addEventListener("keydown", (e) => {
+    if (e.key === "Enter") { e.preventDefault(); addChannel(); }
+  });
+  $("pChannelFee").addEventListener("keydown", (e) => {
+    if (e.key === "Enter") { e.preventDefault(); addChannel(); }
+  });
+  $("pExtraToggle").addEventListener("click", () => setExtraPanel(!extraPanelOpen));
   $("pExtraAdd").addEventListener("click", addExtraMaterial);
+  $("peVendorChips").addEventListener("click", (e) => {
+    const c = e.target.closest(".chip");
+    if (!c) return;
+    const v = c.getAttribute("data-vendor");
+    $("peVendor").value = $("peVendor").value.trim() === v ? "" : v;
+    syncExtraChipStates();
+  });
+  document.querySelectorAll("#peSplitChips .chip").forEach((c) => {
+    c.addEventListener("click", () => {
+      $("pePerSheet").value = c.getAttribute("data-split");
+      updateExtraPreview();
+    });
+  });
+  $("peSplitMinus").addEventListener("click", () => {
+    const cur = Math.max(1, Math.min(100, parseInt($("pePerSheet").value, 10) || 1));
+    $("pePerSheet").value = Math.max(1, cur - 1);
+    updateExtraPreview();
+  });
+  $("peSplitPlus").addEventListener("click", () => {
+    const cur = Math.max(1, Math.min(100, parseInt($("pePerSheet").value, 10) || 1));
+    $("pePerSheet").value = Math.min(100, cur + 1);
+    updateExtraPreview();
+  });
+  $("peUseMinus").addEventListener("click", () => {
+    const cur = Math.max(0.1, parseFloat($("peUseQty").value) || 1);
+    $("peUseQty").value = Math.max(0.5, Math.round((cur - 1) * 100) / 100);
+    updateExtraPreview();
+  });
+  $("peUsePlus").addEventListener("click", () => {
+    const cur = Math.max(0.1, parseFloat($("peUseQty").value) || 1);
+    $("peUseQty").value = Math.round((cur + (cur < 1 ? 0.5 : 1)) * 100) / 100;
+    updateExtraPreview();
+  });
+  $("peVendor").addEventListener("input", syncExtraChipStates);
+  $("peQty").addEventListener("input", updateExtraPreview);
+  $("pePrice").addEventListener("input", updateExtraPreview);
+  $("pePerSheet").addEventListener("input", updateExtraPreview);
+  $("peUseQty").addEventListener("input", updateExtraPreview);
   $("pSave").addEventListener("click", saveProduct);
   $("pDelete").addEventListener("click", deleteProduct);
 
@@ -2233,7 +2787,7 @@
     const data = {};
     for (let i = 0; i < localStorage.length; i++) {
       const k = localStorage.key(i);
-      if (k && (k.startsWith(ITEM_PREFIX) || k.startsWith(DEL_PREFIX) || k.startsWith(PRODUCT_PREFIX))) {
+      if (k && (k.startsWith(ITEM_PREFIX) || k.startsWith(DEL_PREFIX) || k.startsWith(PRODUCT_PREFIX) || k.startsWith(CHANNEL_PREFIX))) {
         data[k] = localStorage.getItem(k);
       }
     }
@@ -2260,7 +2814,7 @@
         const data = parsed && parsed.data ? parsed.data : parsed;
         let n = 0;
         Object.keys(data || {}).forEach((k) => {
-          if (k.startsWith(ITEM_PREFIX) || k.startsWith(DEL_PREFIX) || k.startsWith(PRODUCT_PREFIX)) {
+          if (k.startsWith(ITEM_PREFIX) || k.startsWith(DEL_PREFIX) || k.startsWith(PRODUCT_PREFIX) || k.startsWith(CHANNEL_PREFIX)) {
             putRecord(k, String(data[k]));
             n++;
           }
@@ -2283,7 +2837,7 @@
   let syncBusy = false;
 
   function isRecordKey(k) {
-    return Boolean(k && (k.startsWith(ITEM_PREFIX) || k.startsWith(DEL_PREFIX) || k.startsWith(PRODUCT_PREFIX)));
+    return Boolean(k && (k.startsWith(ITEM_PREFIX) || k.startsWith(DEL_PREFIX) || k.startsWith(PRODUCT_PREFIX) || k.startsWith(CHANNEL_PREFIX)));
   }
 
   function setSyncMsg(text, kind) {
