@@ -686,7 +686,7 @@
     font-weight: 700;
     min-height: 44px;
     padding: 0 12px;
-    margin-right: 4px;
+    margin: 0 2px 0 4px;
     border-radius: 999px;
     flex-shrink: 0;
     white-space: nowrap;
@@ -733,9 +733,10 @@
     transition: transform 120ms ease-out;
   }
   .use-btn:active { transform: scale(.94); }
-  .use-input {
+  .field .pick-list .use-input {
     width: 56px;
     height: 46px;
+    padding: 0;
     border: 0;
     border-radius: 12px;
     background: var(--card);
@@ -745,8 +746,9 @@
     font-size: 15px;
     font-weight: 700;
     outline: none;
+    flex: 0 0 auto;
   }
-  .use-input:focus { box-shadow: 0 0 0 2px var(--key); }
+  .field .pick-list .use-input:focus { box-shadow: 0 0 0 2px var(--key); }
   .use-note { flex-basis: 100%; font-size: 12px; color: var(--quiet); line-height: 1.4; }
 
   .extra-add {
